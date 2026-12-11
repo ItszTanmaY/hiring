@@ -51,8 +51,8 @@ function isDuplicateKeyError(error: unknown): {
 
 export async function POST(request: NextRequest) {
   try {
-    // 1. Server-side recruitment gate
-    if (process.env.RECRUITMENT_OPEN !== "true") {
+    // 1. Server-side recruitment gate (open unless explicitly set to "false")
+    if (process.env.RECRUITMENT_OPEN === "false") {
       return NextResponse.json(
         { error: "Recruitment is currently closed." },
         { status: 403 }
@@ -153,6 +153,16 @@ export async function POST(request: NextRequest) {
     const rollNumberNormalized = normalizeRollNumber(data.rollNumber);
 
     // 6. Connect to MongoDB, verify duplicates & persist applicant atomically
+    if (!process.env.MONGODB_URI) {
+      return NextResponse.json(
+        {
+          error:
+            "Application database is not configured yet (MONGODB_URI is missing on the server).",
+        },
+        { status: 503 }
+      );
+    }
+
     await connectDB();
 
     const existing = await Applicant.findOne({

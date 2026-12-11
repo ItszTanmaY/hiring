@@ -54,10 +54,17 @@ export function PinnedPillarShowcase() {
     (index: number) => {
       setActiveChapter(index);
       const st = scrollTriggerRef.current;
-      if (!st) {
+
+      if (!st || window.innerWidth < 768) {
         const panel =
           sectionRef.current?.querySelectorAll(".pillar-panel")[index];
-        panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (panel) {
+          if (lenis) {
+            lenis.scrollTo(panel as HTMLElement, { offset: -80, duration: 0.85 });
+          } else {
+            panel.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
         return;
       }
 
@@ -81,73 +88,113 @@ export function PinnedPillarShowcase() {
 
       const mm = gsap.matchMedia();
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const panels = gsap.utils.toArray<HTMLElement>(".pillar-panel", track);
-        if (panels.length < 2) return;
+      // Desktop & tablet (>= 768px): Pinned horizontal gallery scrub
+      mm.add(
+        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const panels = gsap.utils.toArray<HTMLElement>(".pillar-panel", track);
+          if (panels.length < 2) return;
 
-        const horizontalTween = gsap.to(track, {
-          xPercent: -((panels.length - 1) / panels.length) * 100,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${window.innerHeight * 2}`,
-            pin: true,
-            scrub: 0.22,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-              scrollTriggerRef.current = self;
-              syncFromProgress(self.progress);
+          const horizontalTween = gsap.to(track, {
+            xPercent: -((panels.length - 1) / panels.length) * 100,
+            ease: "none",
+            scrollTrigger: {
+              trigger: section,
+              start: "top top",
+              end: () => `+=${window.innerHeight * 2}`,
+              pin: true,
+              scrub: 0.22,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+              onUpdate: (self) => {
+                scrollTriggerRef.current = self;
+                syncFromProgress(self.progress);
+              },
+              onRefresh: (self) => {
+                scrollTriggerRef.current = self;
+                syncFromProgress(self.progress);
+              },
             },
-            onRefresh: (self) => {
-              scrollTriggerRef.current = self;
-              syncFromProgress(self.progress);
-            },
-          },
-        });
+          });
 
-        scrollTriggerRef.current = horizontalTween.scrollTrigger ?? null;
+          scrollTriggerRef.current = horizontalTween.scrollTrigger ?? null;
 
-        panels.forEach((panel) => {
-          const photo = panel.querySelector<HTMLElement>(".pillar-photo");
-          const frame = panel.querySelector<HTMLElement>(".pillar-frame");
-          if (photo) {
-            gsap.fromTo(
-              photo,
-              { scale: 1.1 },
-              {
-                scale: 1,
-                ease: "none",
+          panels.forEach((panel) => {
+            const photo = panel.querySelector<HTMLElement>(".pillar-photo");
+            const frame = panel.querySelector<HTMLElement>(".pillar-frame");
+            if (photo) {
+              gsap.fromTo(
+                photo,
+                { scale: 1.1 },
+                {
+                  scale: 1,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+            if (frame) {
+              gsap.fromTo(
+                frame,
+                { y: 18 },
+                {
+                  y: -12,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+          });
+        }
+      );
+
+      // Mobile (< 768px): Natural vertical stack with clean per-panel triggers
+      mm.add(
+        "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          scrollTriggerRef.current = null;
+          const panels = gsap.utils.toArray<HTMLElement>(".pillar-panel", track);
+
+          panels.forEach((panel, idx) => {
+            ScrollTrigger.create({
+              trigger: panel,
+              start: "top 60%",
+              end: "bottom 40%",
+              onEnter: () => setActiveChapter(idx),
+              onEnterBack: () => setActiveChapter(idx),
+            });
+
+            const rect = panel.getBoundingClientRect();
+            if (rect.top > window.innerHeight * 0.92) {
+              gsap.from(panel, {
+                y: 20,
+                opacity: 0,
+                duration: 0.55,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
                 scrollTrigger: {
                   trigger: panel,
-                  containerAnimation: horizontalTween,
-                  start: "left right",
-                  end: "right left",
-                  scrub: true,
+                  start: "top 88%",
+                  once: true,
+                  fastScrollEnd: true,
                 },
-              }
-            );
-          }
-          if (frame) {
-            gsap.fromTo(
-              frame,
-              { y: 18 },
-              {
-                y: -12,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: panel,
-                  containerAnimation: horizontalTween,
-                  start: "left right",
-                  end: "right left",
-                  scrub: true,
-                },
-              }
-            );
-          }
-        });
-      });
+              });
+            }
+          });
+        }
+      );
 
       return () => {
         scrollTriggerRef.current = null;
@@ -162,7 +209,7 @@ export function PinnedPillarShowcase() {
       ref={sectionRef}
       id="pillars"
       aria-label="How GenXCode works"
-      className="relative z-20 overflow-hidden border-y border-[#EDEAE2]/[0.09] bg-[#0D0D10]"
+      className="relative z-20 overflow-x-clip border-y border-[#EDEAE2]/[0.09] bg-[#0D0D10]"
     >
       {/* Architectural drafting grid + warm champagne spotlight */}
       <div
@@ -174,19 +221,21 @@ export function PinnedPillarShowcase() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_58%_at_74%_44%,rgba(214,184,141,0.11),transparent_70%)]"
       />
 
-      {/* Persistent Studio Telemetry HUD cleanly below 72px navbar */}
-      <div className="pointer-events-none absolute inset-x-0 top-[72px] z-30 mx-auto flex max-w-6xl flex-col gap-2.5 px-4 pt-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pt-5 lg:px-8">
-        <div className="flex items-center gap-3">
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D6B88D] sm:text-xs">
-            How We Work
-          </span>
-          <span className="h-3 w-px bg-[#EDEAE2]/15" aria-hidden="true" />
-          <span className="font-mono text-[11px] tabular-nums text-[#8E8B82] sm:text-xs">
-            0{activeChapter + 1} / 0{CORE_PILLARS.length}
-          </span>
+      {/* Studio Telemetry HUD: static flow on mobile, pinned top overlay on desktop */}
+      <div className="relative z-30 mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-10 pb-4 md:pointer-events-none md:absolute md:inset-x-0 md:top-[72px] md:flex-row md:items-center md:justify-between md:px-6 md:pt-5 md:pb-0 lg:px-8">
+        <div className="flex items-center justify-between gap-3 md:justify-start">
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D6B88D] sm:text-xs">
+              How We Work
+            </span>
+            <span className="h-3 w-px bg-[#EDEAE2]/15" aria-hidden="true" />
+            <span className="font-mono text-[11px] tabular-nums text-[#8E8B82] sm:text-xs">
+              0{activeChapter + 1} / 0{CORE_PILLARS.length}
+            </span>
+          </div>
         </div>
 
-        <div className="pointer-events-auto grid grid-cols-3 gap-1 rounded-full border border-[#EDEAE2]/12 bg-[#121215]/90 p-1 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md sm:flex sm:items-center sm:gap-1.5">
+        <div className="grid grid-cols-3 gap-1 rounded-full border border-[#EDEAE2]/12 bg-[#121215]/90 p-1 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md md:pointer-events-auto md:flex md:items-center md:gap-1.5">
           {CORE_PILLARS.map((pillar, idx) => {
             const isActive = idx === activeChapter;
             return (
@@ -194,7 +243,7 @@ export function PinnedPillarShowcase() {
                 key={pillar.label}
                 type="button"
                 onClick={() => scrollToChapter(idx)}
-                className={`cursor-pointer truncate rounded-full px-2 py-1.5 text-center font-mono text-[9.5px] uppercase tracking-[0.06em] transition-all duration-300 sm:px-3.5 sm:text-[11px] sm:tracking-[0.12em] ${
+                className={`cursor-pointer truncate rounded-full px-2 py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.04em] transition-all duration-300 md:px-3.5 md:text-[11px] md:tracking-[0.12em] ${
                   isActive
                     ? "bg-[#D6B88D] font-semibold text-[#0A0A0C] shadow-[0_2px_12px_rgba(214,184,141,0.28)]"
                     : "text-[#8E8B82] hover:text-[#EDEAE2]"
@@ -207,21 +256,22 @@ export function PinnedPillarShowcase() {
         </div>
       </div>
 
-      {/* 300%-wide horizontal flex track */}
+      {/* Vertical stack on mobile (< md), 300%-wide horizontal track on desktop (>= md) */}
       <div
         ref={trackRef}
-        className="flex w-[300%] flex-row motion-reduce:w-full motion-reduce:flex-col"
+        className="flex w-full flex-col md:w-[300%] md:flex-row motion-reduce:md:w-full motion-reduce:md:flex-col"
       >
         {CORE_PILLARS.map((pillar, idx) => {
           const media = PILLAR_MEDIA[idx] ?? PILLAR_MEDIA[0];
           return (
             <article
               key={pillar.label}
-              className="pillar-panel relative flex min-h-[100dvh] w-1/3 shrink-0 items-center overflow-hidden border-r border-[#EDEAE2]/[0.07] px-4 pb-10 pt-36 last:border-r-0 sm:px-6 sm:pb-14 sm:pt-32 lg:px-8 motion-reduce:min-h-[65vh] motion-reduce:w-full motion-reduce:border-b motion-reduce:border-r-0"
+              id={`pillar-${idx}`}
+              className="pillar-panel relative flex w-full shrink-0 items-center border-b border-[#EDEAE2]/[0.08] px-4 py-10 last:border-b-0 md:min-h-[100dvh] md:w-1/3 md:overflow-hidden md:border-b-0 md:border-r md:px-6 md:pb-14 md:pt-32 md:last:border-r-0 lg:px-8 motion-reduce:md:min-h-[65vh] motion-reduce:md:w-full motion-reduce:md:border-b motion-reduce:md:border-r-0"
             >
-              <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-5 sm:gap-8 lg:grid-cols-12 lg:gap-12">
+              <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10 lg:gap-12">
                 {/* Left Editorial Column */}
-                <div className="relative lg:col-span-6">
+                <div className="relative md:col-span-6">
                   <span
                     aria-hidden="true"
                     className="pointer-events-none -top-10 left-0 hidden select-none font-mono text-[7rem] font-bold leading-none tracking-tighter text-[#EDEAE2]/[0.035] lg:absolute lg:block"
@@ -239,30 +289,30 @@ export function PinnedPillarShowcase() {
                       </span>
                     </div>
 
-                    <h2 className="text-[clamp(1.65rem,3.6vw,3.2rem)] font-bold leading-[1.06] tracking-[-0.03em] text-[#EDEAE2]">
+                    <h2 className="text-[clamp(1.7rem,3.6vw,3.2rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#EDEAE2]">
                       {pillar.title}
                     </h2>
 
-                    <p className="mt-2 text-sm font-medium leading-snug text-[#D6B88D]/90 sm:mt-3 sm:text-[17px]">
+                    <p className="mt-2.5 text-sm font-medium leading-snug text-[#D6B88D]/90 sm:mt-3 sm:text-[17px]">
                       {pillar.headline}
                     </p>
 
-                    <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#8E8B82] sm:mt-3 sm:text-[15px]">
+                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#8E8B82] sm:mt-3 sm:text-[15px]">
                       {pillar.description}
                     </p>
 
                     {/* Interactive Studio Principle Cards */}
-                    <ul className="mt-4 space-y-2 sm:mt-6 sm:space-y-2.5">
+                    <ul className="mt-5 space-y-2.5 sm:mt-6">
                       {pillar.highlights.map((item, itemIdx) => (
                         <li
                           key={item}
                           className="group flex items-center justify-between gap-3 rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215]/90 px-3.5 py-2.5 transition-all duration-300 hover:border-[#D6B88D]/45 hover:bg-[#18181C] sm:px-4 sm:py-3"
                         >
-                          <div className="flex items-center gap-3">
-                            <span className="font-mono text-[10px] font-semibold tracking-wider text-[#D6B88D] sm:text-xs">
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span className="shrink-0 font-mono text-[10px] font-semibold tracking-wider text-[#D6B88D] sm:text-xs">
                               0{itemIdx + 1}
                             </span>
-                            <span className="h-3 w-px bg-[#EDEAE2]/12" />
+                            <span className="h-3 w-px shrink-0 bg-[#EDEAE2]/12" />
                             <span className="text-xs font-medium text-[#EDEAE2]/90 transition-colors group-hover:text-[#EDEAE2] sm:text-sm">
                               {item}
                             </span>
@@ -278,20 +328,20 @@ export function PinnedPillarShowcase() {
                 </div>
 
                 {/* Right Layered Studio Frame */}
-                <div className="pillar-frame relative lg:col-span-6">
+                <div className="pillar-frame relative md:col-span-6">
                   {/* Subtle champagne studio halo behind card */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-4 rounded-3xl bg-[radial-gradient(circle_at_50%_50%,rgba(214,184,141,0.14),transparent_70%)] opacity-80 blur-xl"
+                    className="pointer-events-none absolute -inset-4 hidden rounded-3xl bg-[radial-gradient(circle_at_50%_50%,rgba(214,184,141,0.14),transparent_70%)] opacity-80 blur-xl md:block"
                   />
 
-                  <div className="relative overflow-hidden rounded-2xl border border-[#EDEAE2]/15 bg-[#121215] p-1.5 shadow-[0_32px_88px_rgba(0,0,0,0.75)] sm:p-2">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#EDEAE2]/15 bg-[#121215] p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] sm:p-2">
                     <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl sm:aspect-[4/3]">
                       <Image
                         src={media.src}
                         alt={media.alt}
                         fill
-                        sizes="(max-width: 1024px) 100vw, 45vw"
+                        sizes="(max-width: 768px) 100vw, 45vw"
                         className="pillar-photo object-cover"
                       />
 
@@ -324,8 +374,8 @@ export function PinnedPillarShowcase() {
         })}
       </div>
 
-      {/* Bottom scrub progress hairline */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto max-w-6xl px-4 pb-4 sm:px-6 sm:pb-5 lg:px-8">
+      {/* Bottom scrub progress hairline (desktop horizontal pin) */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 mx-auto hidden max-w-6xl px-4 pb-4 md:block md:px-6 md:pb-5 lg:px-8">
         <div className="h-[2px] w-full overflow-hidden rounded-full bg-[#EDEAE2]/10">
           <div
             ref={progressBarRef}

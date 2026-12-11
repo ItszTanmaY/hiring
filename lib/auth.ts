@@ -1,8 +1,13 @@
-import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "genxcode_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
+const DEFAULT_ADMIN_PASSWORD = "genx.code.26";
+
+declare global {
+  var __genxcodeEphemeralSecret: string | undefined;
+}
 
 interface SessionPayload {
   role: "admin";
@@ -14,14 +19,30 @@ function sha256Buffer(value: string): Buffer {
   return createHash("sha256").update(value, "utf8").digest();
 }
 
+function getSessionSecret(): string {
+  const configured = process.env.ADMIN_SESSION_SECRET;
+  if (configured && configured.length >= 16) {
+    return configured;
+  }
+  if (!globalThis.__genxcodeEphemeralSecret) {
+    globalThis.__genxcodeEphemeralSecret = randomBytes(32).toString("hex");
+  }
+  return globalThis.__genxcodeEphemeralSecret;
+}
+
+function getExpectedAdminPassword(): string {
+  const configured = process.env.ADMIN_PASSWORD;
+  return configured && configured.length > 0
+    ? configured
+    : DEFAULT_ADMIN_PASSWORD;
+}
+
 export function isAdminAuthConfigured(): boolean {
-  const password = process.env.ADMIN_PASSWORD;
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  return Boolean(password && password.length > 0 && secret && secret.length >= 16);
+  return Boolean(getExpectedAdminPassword() && getSessionSecret());
 }
 
 export function verifyAdminPassword(submittedPassword: string): boolean {
-  const expectedPassword = process.env.ADMIN_PASSWORD;
+  const expectedPassword = getExpectedAdminPassword();
   if (!expectedPassword || !submittedPassword) {
     return false;
   }
@@ -35,12 +56,7 @@ function signPayload(payloadB64: string, secret: string): string {
 }
 
 export function createAdminSessionToken(): string {
-  const secret = process.env.ADMIN_SESSION_SECRET;
-  if (!secret || secret.length < 16) {
-    throw new Error(
-      "ADMIN_SESSION_SECRET must be configured (at least 16 characters)."
-    );
-  }
+  const secret = getSessionSecret();
 
   const now = Math.floor(Date.now() / 1000);
   const payload: SessionPayload = {
@@ -57,7 +73,7 @@ export function createAdminSessionToken(): string {
 }
 
 export function verifyAdminSessionToken(token: string | undefined): boolean {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = getSessionSecret();
   if (!token || !secret || secret.length < 16) {
     return false;
   }

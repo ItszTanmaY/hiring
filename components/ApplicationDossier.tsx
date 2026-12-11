@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   AlertCircle,
@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Check,
   Copy,
+  ExternalLink,
   RotateCcw,
 } from "lucide-react";
 import { ACADEMIC_BRANCHES, ACADEMIC_YEARS } from "@/lib/recruitment-data";
@@ -27,6 +28,8 @@ if (typeof window !== "undefined") {
 }
 
 const DRAFT_STORAGE_KEY = "genxcode_2026_apply_draft_v2";
+const WHATSAPP_CHANNEL_URL =
+  "https://whatsapp.com/channel/0029VbDWVfRIN9ien14MPB1t";
 
 const STEP_TABS = [
   { step: 1 as const, label: "Identity" },
@@ -93,6 +96,14 @@ export function ApplicationDossier() {
           reset({
             ...getValues(),
             ...parsed.values,
+            // Normalize retired/optional metadata fields so stale drafts never block submission
+            primaryDomain: "General",
+            secondaryDomain: "",
+            skills: [],
+            githubUrl: "",
+            linkedinUrl: "",
+            portfolioUrl: "",
+            resumeUrl: "",
             website: "",
           });
         }
@@ -182,6 +193,15 @@ export function ApplicationDossier() {
     }
   }, [watched, receipt]);
 
+  // Automatic redirect to GenXCode WhatsApp Channel after successful submission
+  useEffect(() => {
+    if (!receipt) return;
+    const timer = window.setTimeout(() => {
+      window.location.assign(WHATSAPP_CHANNEL_URL);
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [receipt]);
+
   const whyLength = (watched.whyJoin ?? "").length;
   const highlightLength = (watched.projectHighlight ?? "").length;
 
@@ -201,6 +221,23 @@ export function ApplicationDossier() {
     const valid = await trigger(STEP_FIELDS[1], { shouldFocus: true });
     if (!valid) return;
     setCurrentStep(2);
+  };
+
+  const handleInvalidSubmit = (formErrors: FieldErrors<ApplicationFormInput>) => {
+    const firstKey = Object.keys(formErrors)[0] as
+      | keyof ApplicationFormInput
+      | undefined;
+    const firstMsg = firstKey
+      ? (formErrors[firstKey]?.message as string | undefined)
+      : undefined;
+
+    setApiError(
+      firstMsg || "Please complete all required fields before submitting."
+    );
+
+    if (firstKey && STEP_FIELDS[1].includes(firstKey)) {
+      setCurrentStep(1);
+    }
   };
 
   const onSubmit = async (values: ApplicationFormValues) => {
@@ -367,8 +404,9 @@ export function ApplicationDossier() {
                     You&apos;re in the queue, {receipt.fullName}.
                   </h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#8E8B82]">
-                    Your application has been saved. Keep your Application ID
-                    handy for task round updates and interviews.
+                    Your application has been saved. Redirecting you to the
+                    GenXCode WhatsApp Channel for task round updates and
+                    announcements...
                   </p>
                 </div>
 
@@ -382,23 +420,33 @@ export function ApplicationDossier() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleCopyReceiptId}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#EDEAE2] px-4 py-2.5 font-mono text-xs font-medium text-[#0A0A0C] transition-all duration-300 hover:scale-[1.05] hover:bg-[#D6B88D]"
-                  >
-                    {copiedId ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copied ID</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy ID</span>
-                      </>
-                    )}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={WHATSAPP_CHANNEL_URL}
+                      className="inline-flex items-center justify-center gap-2 rounded-[10px] bg-[#D6B88D] px-4 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-300 hover:scale-[1.05]"
+                    >
+                      <span>Open WhatsApp</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyReceiptId}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#EDEAE2] px-4 py-2.5 font-mono text-xs font-medium text-[#0A0A0C] transition-all duration-300 hover:scale-[1.05] hover:bg-[#D6B88D]"
+                    >
+                      {copiedId ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copied ID</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Copy ID</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <button
@@ -412,7 +460,7 @@ export function ApplicationDossier() {
               </div>
             ) : (
               <form
-                onSubmit={handleSubmit(onSubmit)}
+                onSubmit={handleSubmit(onSubmit, handleInvalidSubmit)}
                 noValidate
                 className="p-6 sm:p-8"
               >
@@ -615,7 +663,7 @@ export function ApplicationDossier() {
                                   : "text-[#8E8B82]"
                             }`}
                           >
-                            {whyLength} / 1500
+                            {whyLength} / 1500 (min 30)
                           </span>
                         </div>
                         <textarea

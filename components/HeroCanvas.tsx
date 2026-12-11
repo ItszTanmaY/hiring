@@ -363,6 +363,11 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
+      // Keep mobile landing viewport clean without floating/center 3D objects
+      if (width < 768) {
+        return;
+      }
+
       // 2. Expanding orbital reticle rings behind probe
       const probeRadius =
         Math.min(width, height) *
@@ -521,8 +526,10 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
     };
 
     const tick = () => {
-      time += 0.015;
-      drawFrame();
+      if (width >= 768) {
+        time += 0.015;
+        drawFrame();
+      }
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -535,16 +542,21 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
     resize();
     drawFrame();
 
+    const handleResize = () => {
+      resize();
+      drawFrame();
+    };
+
     if (!reducedMotion) {
       rafId = window.requestAnimationFrame(tick);
       window.addEventListener("pointermove", handlePointerMove, { passive: true });
     }
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", handleResize);
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("resize", resize);
+      window.removeEventListener("resize", handleResize);
     };
   }, [scrollProgressRef]);
 

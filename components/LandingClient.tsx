@@ -158,10 +158,10 @@ export function LandingClient() {
         />
       </div>
 
-      {/* Subtle architectural grain */}
+      {/* Tactile monochrome film grain overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[90] bg-noise-overlay opacity-[0.03]"
+        className="pointer-events-none fixed inset-0 z-[90] bg-noise-overlay opacity-[0.075] mix-blend-soft-light"
       />
 
       {/* Nocturne Atelier Top Navigation — Increased Type Scale, Clean Typographic Mark */}
@@ -201,6 +201,16 @@ export function LandingClient() {
           className="relative flex min-h-[calc(100dvh-4.5rem)] flex-col justify-between overflow-hidden bg-[#0A0A0C]"
         >
           <HeroCanvas scrollProgressRef={heroScrollRef} />
+
+          {/* Tactile hero grain + center contrast scrim so hero copy stays crisp */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[1] bg-noise-overlay opacity-[0.08]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[2] bg-[radial-gradient(ellipse_66%_56%_at_50%_48%,rgba(10,10,12,0.78),rgba(10,10,12,0.34)_62%,transparent_100%)]"
+          />
 
           <div className="hero-stage relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 py-10 text-center sm:px-6 lg:px-8">
             <p className="hero-meta mb-6 inline-flex items-center gap-2 rounded-full border border-[#D6B88D]/25 bg-[#121215]/75 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.22em] text-[#D6B88D] backdrop-blur-md">
