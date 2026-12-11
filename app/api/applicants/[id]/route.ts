@@ -1,0 +1,135 @@
+import mongoose from "mongoose";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { verifyAdminSession } from "@/lib/auth";
+import { connectDB } from "@/lib/mongodb";
+import { Applicant } from "@/models/Applicant";
+import { hasUnsafeMongoKeys } from "@/lib/application-schema";
+
+const patchApplicantSchema = z
+  .object({
+    status: z
+      .enum(["new", "under_review", "shortlisted", "rejected"])
+      .optional(),
+    rating: z.number().int().min(0).max(5).optional(),
+    reviewerNotes: z.string().trim().max(2000).optional(),
+  })
+  .strict();
+
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const isAuthed = await verifyAdminSession();
+  if (!isAuthed) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const { id } = await context.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return NextResponse.json(
+        { error: "Invalid applicant identifier." },
+        { status: 400 }
+      );
+    }
+
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
+    if (contentLength > 8192) {
+      return NextResponse.json(
+        { error: "Request payload too large." },
+        { status: 413 }
+      );
+    }
+
+    let rawText: string;
+    try {
+      rawText = await request.text();
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid request body." },
+        { status: 400 }
+      );
+    }
+
+    if (Buffer.byteLength(rawText, "utf8") > 8192) {
+      return NextResponse.json(
+        { error: "Request payload too large." },
+        { status: 413 }
+      );
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = JSON.parse(rawText);
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      !rawBody ||
+      typeof rawBody !== "object" ||
+      Array.isArray(rawBody) ||
+      hasUnsafeMongoKeys(rawBody)
+    ) {
+      return NextResponse.json(
+        { error: "Malformed or unsafe request payload." },
+        { status: 400 }
+      );
+    }
+
+    const parsed = patchApplicantSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          error: parsed.error.issues[0]?.message || "Invalid update fields.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const updateFields: Record<string, unknown> = {};
+    if (parsed.data.status !== undefined) {
+      updateFields.status = parsed.data.status;
+    }
+    if (parsed.data.rating !== undefined) {
+      updateFields.rating = parsed.data.rating;
+    }
+    if (parsed.data.reviewerNotes !== undefined) {
+      updateFields.reviewerNotes = parsed.data.reviewerNotes;
+    }
+
+    if (Object.keys(updateFields).length === 0) {
+      return NextResponse.json(
+        { error: "No valid update fields provided." },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+
+    const updated = await Applicant.findByIdAndUpdate(
+      id,
+      { $set: updateFields },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Applicant not found." },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ applicant: updated }, { status: 200 });
+  } catch (error) {
+    console.error("[PATCH /api/applicants/[id]] Error:", error);
+    return NextResponse.json(
+      { error: "Unable to update applicant right now." },
+      { status: 500 }
+    );
+  }
+}

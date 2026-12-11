@@ -1,0 +1,195 @@
+"use client";
+
+import { useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
+
+const MANIFESTO_LINES = [
+  {
+    id: "line-1",
+    lead: "GenXCode is our college tech collective ",
+    highlight: "for student builders",
+  },
+  {
+    id: "line-2",
+    lead: "who want to ship ",
+    highlight: "real software, hardware, and research",
+  },
+  {
+    id: "line-3",
+    lead: "instead of ",
+    highlight: "just talking about it.",
+  },
+];
+
+export function EditorialManifesto() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const hairlineRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const sweeps = gsap.utils.toArray<HTMLElement>(
+          ".manifesto-sweep",
+          section
+        );
+        const rows = gsap.utils.toArray<HTMLElement>(
+          ".manifesto-line-wrap",
+          section
+        );
+        const stats = gsap.utils.toArray<HTMLElement>(
+          ".manifesto-stat",
+          section
+        );
+
+        if (sweeps.length === 0) return;
+
+        gsap.from(rows, {
+          y: 22,
+          duration: 0.7,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 82%",
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+
+        gsap.set(sweeps, { clipPath: "inset(0 100% 0 0)" });
+
+        const scrubTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 72%",
+            end: "bottom 62%",
+            scrub: 0.65,
+            fastScrollEnd: true,
+          },
+        });
+
+        sweeps.forEach((sweep, idx) => {
+          scrubTl.to(
+            sweep,
+            {
+              clipPath: "inset(0 0% 0 0)",
+              duration: 1,
+              ease: "none",
+            },
+            idx * 0.52
+          );
+        });
+
+        if (hairlineRef.current) {
+          scrubTl.fromTo(
+            hairlineRef.current,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 1.1, ease: "none" },
+            0.2
+          );
+        }
+
+        if (stats.length > 0) {
+          gsap.from(stats, {
+            y: 18,
+            opacity: 0,
+            duration: 0.65,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: stats[0],
+              start: "top 88%",
+              once: true,
+              fastScrollEnd: true,
+            },
+          });
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
+  return (
+    <section
+      ref={sectionRef}
+      id="about"
+      className="relative z-20 border-t border-[#F6E8FF]/[0.12] bg-[#1B0832] py-24 sm:py-36"
+    >
+      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <p className="mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#B9FF82]">
+          About GenXCode
+        </p>
+
+        <div className="space-y-3 sm:space-y-4">
+          {MANIFESTO_LINES.map((line) => (
+            <div
+              key={line.id}
+              className="manifesto-line-wrap relative pb-[0.1em] text-[clamp(1.45rem,3.1vw,2.6rem)] font-semibold leading-[1.24] tracking-[-0.025em]"
+            >
+              <p aria-hidden="true" className="select-none text-[#F6E8FF]/[0.16]">
+                {line.lead}
+                <span>{line.highlight}</span>
+              </p>
+
+              <p className="manifesto-sweep absolute inset-0 text-[#FBFBFB]">
+                {line.lead}
+                <span className="text-[#D8A8FF]">{line.highlight}</span>
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-16">
+          <div className="h-px w-full overflow-hidden bg-[#F6E8FF]/[0.1]">
+            <div
+              ref={hairlineRef}
+              className="h-full w-full origin-left bg-[#C98BF2]"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 pt-8 sm:grid-cols-3">
+            <div className="manifesto-stat">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+                Who can apply
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#FBFBFB]">
+                FY, SY, TY &amp; Final Year
+              </p>
+            </div>
+            <div className="manifesto-stat">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+                How we work
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#FBFBFB]">
+                Weekly build sprints
+              </p>
+            </div>
+            <div className="manifesto-stat">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+                What we value
+              </p>
+              <p className="mt-2 text-lg font-semibold text-[#B9FF82]">
+                Curiosity &amp; follow-through
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

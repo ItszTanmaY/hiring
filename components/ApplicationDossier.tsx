@@ -1,0 +1,783 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  Copy,
+  RotateCcw,
+} from "lucide-react";
+import { ACADEMIC_BRANCHES, ACADEMIC_YEARS } from "@/lib/recruitment-data";
+import {
+  applicationSchema,
+  STEP_FIELDS,
+  type ApplicationFormInput,
+  type ApplicationFormValues,
+} from "@/lib/application-schema";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
+
+const DRAFT_STORAGE_KEY = "genxcode_2026_apply_draft_v2";
+
+const STEP_TABS = [
+  { step: 1 as const, label: "Identity" },
+  { step: 2 as const, label: "Pitch" },
+];
+
+interface SubmissionReceipt {
+  applicationId: string;
+  fullName: string;
+  createdAt: string;
+}
+
+export function ApplicationDossier() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const stepPanelRef = useRef<HTMLDivElement>(null);
+  const hasLoadedDraftRef = useRef(false);
+
+  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<SubmissionReceipt | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    getValues,
+    trigger,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ApplicationFormInput, unknown, ApplicationFormValues>({
+    resolver: zodResolver(applicationSchema),
+    mode: "onTouched",
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phone: "",
+      branch: "",
+      year: "SY",
+      rollNumber: "",
+      primaryDomain: "General",
+      secondaryDomain: "",
+      skills: [],
+      githubUrl: "",
+      linkedinUrl: "",
+      portfolioUrl: "",
+      resumeUrl: "",
+      whyJoin: "",
+      projectHighlight: "",
+      website: "",
+    },
+  });
+
+  // Load saved draft from localStorage once on mount (SSR-safe)
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          values?: Partial<ApplicationFormInput>;
+        };
+        if (parsed.values) {
+          reset({
+            ...getValues(),
+            ...parsed.values,
+            website: "",
+          });
+        }
+      }
+    } catch {
+      // Ignore corrupted local draft
+    } finally {
+      hasLoadedDraftRef.current = true;
+    }
+  }, [getValues, reset]);
+
+  // Smooth step transition animation
+  useEffect(() => {
+    const el = stepPanelRef.current;
+    if (!el) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    gsap.fromTo(
+      el,
+      { y: 12, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.32,
+        ease: "power3.out",
+        clearProps: "transform,opacity",
+      }
+    );
+  }, [currentStep]);
+
+  useGSAP(
+    () => {
+      const section = sectionRef.current;
+      if (!section) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const items = gsap.utils.toArray<HTMLElement>(".apply-reveal", section);
+        if (items.length === 0) return;
+
+        const rect = section.getBoundingClientRect();
+        if (rect.top <= window.innerHeight * 0.92) return;
+
+        gsap.from(items, {
+          y: 24,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: section,
+            start: "top 85%",
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
+  const watched = useWatch({ control });
+
+  // Persist draft in localStorage as the applicant types
+  useEffect(() => {
+    if (!hasLoadedDraftRef.current || receipt) return;
+    try {
+      const { website: _ignored, ...safeValues } = watched;
+      void _ignored;
+      window.localStorage.setItem(
+        DRAFT_STORAGE_KEY,
+        JSON.stringify({
+          values: safeValues,
+        })
+      );
+    } catch {
+      // Ignore quota / private-mode storage errors
+    }
+  }, [watched, receipt]);
+
+  const whyLength = (watched.whyJoin ?? "").length;
+  const highlightLength = (watched.projectHighlight ?? "").length;
+
+  const handleNextStep = async () => {
+    setApiError(null);
+    const valid = await trigger(STEP_FIELDS[1], { shouldFocus: true });
+    if (!valid) return;
+    setCurrentStep(2);
+  };
+
+  const handleJumpStep = async (targetStep: 1 | 2) => {
+    setApiError(null);
+    if (targetStep === 1) {
+      setCurrentStep(1);
+      return;
+    }
+    const valid = await trigger(STEP_FIELDS[1], { shouldFocus: true });
+    if (!valid) return;
+    setCurrentStep(2);
+  };
+
+  const onSubmit = async (values: ApplicationFormValues) => {
+    setApiError(null);
+    try {
+      const response = await fetch("/api/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        applicationId?: string;
+        fullName?: string;
+        createdAt?: string;
+      };
+
+      if (!response.ok) {
+        setApiError(
+          payload.error ||
+            "Could not submit your application. Please review your details and retry."
+        );
+        return;
+      }
+
+      if (!payload.applicationId) {
+        setApiError("Unexpected server response. Please try again.");
+        return;
+      }
+
+      try {
+        window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch {
+        // Ignore storage error
+      }
+
+      setReceipt({
+        applicationId: payload.applicationId,
+        fullName: payload.fullName || values.fullName,
+        createdAt: payload.createdAt || new Date().toISOString(),
+      });
+    } catch {
+      setApiError(
+        "Network error while submitting your application. Your draft is saved locally."
+      );
+    }
+  };
+
+  const handleCopyReceiptId = async () => {
+    if (!receipt || typeof navigator === "undefined" || !navigator.clipboard) {
+      return;
+    }
+    await navigator.clipboard.writeText(receipt.applicationId);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
+  const handleStartAnother = () => {
+    setReceipt(null);
+    setApiError(null);
+    setCurrentStep(1);
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+    reset({
+      fullName: "",
+      email: "",
+      phone: "",
+      branch: "",
+      year: "SY",
+      rollNumber: "",
+      primaryDomain: "General",
+      secondaryDomain: "",
+      skills: [],
+      githubUrl: "",
+      linkedinUrl: "",
+      portfolioUrl: "",
+      resumeUrl: "",
+      whyJoin: "",
+      projectHighlight: "",
+      website: "",
+    });
+  };
+
+  const inputBaseClass =
+    "w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923]/85 px-3.5 py-3 text-base text-[#FBFBFB] placeholder:text-[#D4BCE8]/50 transition-colors focus:border-[#B9FF82] focus:bg-[#160923] focus:outline-none";
+
+  return (
+    <section
+      ref={sectionRef}
+      id="apply"
+      className="relative z-20 scroll-mt-20 border-t border-[#F6E8FF]/[0.12] bg-[#250B44] py-24 sm:py-32"
+    >
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="apply-reveal mb-12 flex flex-col justify-between gap-4 border-b border-[#F6E8FF]/[0.12] pb-8 sm:flex-row sm:items-end">
+          <div>
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#B9FF82]">
+              Apply Now
+            </p>
+            <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#FBFBFB] sm:text-4xl">
+              Send us your application.
+            </h2>
+          </div>
+
+          <p className="max-w-xs text-sm text-[#D4BCE8]">
+            Progress saves automatically on this device so you never lose your
+            answers.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Left: Production 2-Step Form (Identity -> Pitch) */}
+          <div className="apply-reveal overflow-hidden rounded-2xl border border-[#F6E8FF]/[0.14] bg-[#280E49]/95 lg:col-span-8">
+            <div className="grid grid-cols-2 border-b border-[#F6E8FF]/[0.12]">
+              {STEP_TABS.map((tab) => {
+                const isActive = currentStep === tab.step && !receipt;
+                const isCompleted =
+                  Boolean(receipt) || currentStep > tab.step;
+
+                return (
+                  <button
+                    key={tab.step}
+                    type="button"
+                    disabled={Boolean(receipt)}
+                    onClick={() => handleJumpStep(tab.step)}
+                    className={`flex cursor-pointer items-center justify-between border-r border-[#F6E8FF]/[0.12] px-5 py-4 text-left transition-colors last:border-r-0 ${
+                      isActive
+                        ? "bg-[#361460]"
+                        : "bg-[#280E49] hover:bg-[#361460]/60"
+                    } disabled:cursor-default`}
+                  >
+                    <span
+                      className={`text-sm font-semibold ${
+                        isActive || isCompleted
+                          ? "text-[#FBFBFB]"
+                          : "text-[#D4BCE8]"
+                      }`}
+                    >
+                      {tab.label}
+                    </span>
+                    {isCompleted && (
+                      <Check
+                        className="h-4 w-4 shrink-0 text-[#B9FF82]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {receipt ? (
+              <div className="space-y-6 p-6 sm:p-9">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#B9FF82]/15 px-3.5 py-1.5 font-mono text-xs text-[#B9FF82]">
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Application Receipt</span>
+                </div>
+
+                <div>
+                  <h3 className="text-2xl font-bold tracking-tight text-[#FBFBFB] sm:text-3xl">
+                    You&apos;re in the queue, {receipt.fullName}.
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#D4BCE8]">
+                    Your application has been saved. Keep your Application ID
+                    handy for task round updates and interviews.
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#B9FF82]/35 bg-[#160923] p-5 sm:flex-row sm:items-center">
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D4BCE8]">
+                      Application ID
+                    </span>
+                    <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#B9FF82] sm:text-2xl">
+                      {receipt.applicationId}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyReceiptId}
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#FBFBFB] px-4 py-2.5 font-mono text-xs font-medium text-[#160923] transition-all duration-300 hover:scale-[1.05] hover:bg-[#B9FF82]"
+                  >
+                    {copiedId ? (
+                      <>
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copied ID</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Copy ID</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleStartAnother}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#F6E8FF]/20 px-4 py-2.5 font-mono text-xs text-[#D4BCE8] transition-all duration-300 hover:scale-[1.04] hover:border-[#C98BF2] hover:text-[#FBFBFB]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Submit Another Response</span>
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                noValidate
+                className="p-6 sm:p-8"
+              >
+                {/* Hidden honeypot field for bot mitigation */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="website">Website</label>
+                  <input
+                    id="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    {...register("website")}
+                  />
+                </div>
+
+                {apiError && (
+                  <div
+                    role="alert"
+                    className="mb-6 flex items-start gap-3 rounded-xl border border-[#FF8FB1]/45 bg-[#160923] p-4 text-sm text-[#FF9EC0]"
+                  >
+                    <AlertCircle
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{apiError}</span>
+                  </div>
+                )}
+
+                <div ref={stepPanelRef}>
+                  {/* STEP 1 — IDENTITY */}
+                  {currentStep === 1 && (
+                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                      <div className="sm:col-span-2">
+                        <label
+                          htmlFor="fullName"
+                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                        >
+                          Full Name *
+                        </label>
+                        <input
+                          id="fullName"
+                          type="text"
+                          autoComplete="name"
+                          placeholder="Aarav Kulkarni"
+                          {...register("fullName")}
+                          className={inputBaseClass}
+                        />
+                        {errors.fullName && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.fullName.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="email"
+                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                        >
+                          College Email *
+                        </label>
+                        <input
+                          id="email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="aarav@college.edu"
+                          {...register("email")}
+                          className={inputBaseClass}
+                        />
+                        {errors.email && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.email.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="phone"
+                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                        >
+                          WhatsApp Phone (10-digit Indian mobile) *
+                        </label>
+                        <input
+                          id="phone"
+                          type="tel"
+                          autoComplete="tel"
+                          placeholder="9876543210"
+                          {...register("phone")}
+                          className={inputBaseClass}
+                        />
+                        {errors.phone && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.phone.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="branch"
+                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                        >
+                          Branch / Department *
+                        </label>
+                        <select
+                          id="branch"
+                          {...register("branch")}
+                          className={inputBaseClass}
+                        >
+                          <option value="">Select branch</option>
+                          {ACADEMIC_BRANCHES.map((branch) => (
+                            <option key={branch} value={branch}>
+                              {branch}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.branch && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.branch.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="rollNumber"
+                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                        >
+                          Roll Number / PRN *
+                        </label>
+                        <input
+                          id="rollNumber"
+                          type="text"
+                          placeholder="24104018"
+                          {...register("rollNumber")}
+                          className={inputBaseClass}
+                        />
+                        {errors.rollNumber && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.rollNumber.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="sm:col-span-2">
+                        <span className="mb-2 block text-xs font-medium text-[#D4BCE8]">
+                          Academic Year *
+                        </span>
+                        <div className="grid grid-cols-4 gap-2">
+                          {ACADEMIC_YEARS.map((yr) => {
+                            const selected = watched.year === yr;
+                            return (
+                              <button
+                                key={yr}
+                                type="button"
+                                onClick={() =>
+                                  setValue("year", yr, {
+                                    shouldValidate: true,
+                                  })
+                                }
+                                aria-pressed={selected}
+                                className={`cursor-pointer rounded-lg border py-2.5 font-mono text-sm font-medium transition-all duration-200 hover:scale-[1.03] ${
+                                  selected
+                                    ? "border-[#B9FF82] bg-[#B9FF82] text-[#160923]"
+                                    : "border-[#F6E8FF]/18 bg-[#160923]/75 text-[#FBFBFB] hover:border-[#C98BF2]"
+                                }`}
+                              >
+                                {yr}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        {errors.year && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.year.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* STEP 2 — PITCH */}
+                  {currentStep === 2 && (
+                    <div className="space-y-6">
+                      <div>
+                        <div className="mb-2 flex items-center justify-between">
+                          <label
+                            htmlFor="whyJoin"
+                            className="text-xs font-medium text-[#D4BCE8]"
+                          >
+                            Why do you want to join GenXCode? *
+                          </label>
+                          <span
+                            className={`font-mono text-[11px] ${
+                              whyLength > 1500
+                                ? "text-[#FF8FB1]"
+                                : whyLength >= 30
+                                  ? "text-[#B9FF82]"
+                                  : "text-[#D4BCE8]"
+                            }`}
+                          >
+                            {whyLength} / 1500
+                          </span>
+                        </div>
+                        <textarea
+                          id="whyJoin"
+                          rows={4}
+                          maxLength={1500}
+                          placeholder="What excites you about building with GenXCode, and what do you hope to ship this year?"
+                          {...register("whyJoin")}
+                          className={`${inputBaseClass} resize-y`}
+                        />
+                        {errors.whyJoin && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.whyJoin.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <div className="mb-2 flex items-center justify-between">
+                          <label
+                            htmlFor="projectHighlight"
+                            className="text-xs font-medium text-[#D4BCE8]"
+                          >
+                            Tell us about something you&apos;ve built or solved
+                            (Optional)
+                          </label>
+                          <span
+                            className={`font-mono text-[11px] ${
+                              highlightLength > 1500
+                                ? "text-[#FF8FB1]"
+                                : highlightLength > 0
+                                  ? "text-[#B9FF82]"
+                                  : "text-[#D4BCE8]"
+                            }`}
+                          >
+                            {highlightLength} / 1500
+                          </span>
+                        </div>
+                        <textarea
+                          id="projectHighlight"
+                          rows={5}
+                          maxLength={1500}
+                          placeholder="Walk us through a project, bug hunt, hardware build, design study, or campus event you helped execute."
+                          {...register("projectHighlight")}
+                          className={`${inputBaseClass} resize-y`}
+                        />
+                        {errors.projectHighlight && (
+                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                            {errors.projectHighlight.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Form Step Navigation */}
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#F6E8FF]/[0.12] pt-6">
+                  {currentStep > 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(1)}
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#F6E8FF]/20 px-4 py-2.5 text-xs font-medium text-[#FBFBFB] transition-all duration-300 hover:scale-[1.05] hover:border-[#C98BF2]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Back</span>
+                    </button>
+                  ) : (
+                    <span className="font-mono text-[11px] text-[#D4BCE8]/80">
+                      Draft auto-saved locally
+                    </span>
+                  )}
+
+                  {currentStep === 1 ? (
+                    <button
+                      type="button"
+                      onClick={handleNextStep}
+                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] bg-[#160923] p-1.5 pl-5 text-sm font-medium text-[#FBFBFB] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#FBFBFB] hover:text-[#160923] active:scale-[0.98]"
+                    >
+                      <span>Continue to Pitch</span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#FBFBFB] text-[#160923] transition-colors duration-300 group-hover:bg-[#160923] group-hover:text-[#FBFBFB]">
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] bg-[#160923] p-1.5 pl-5 text-sm font-medium text-[#FBFBFB] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#FBFBFB] hover:text-[#160923] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span>
+                        {isSubmitting
+                          ? "Submitting Application..."
+                          : "Submit Application"}
+                      </span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#B9FF82] text-[#160923] transition-colors duration-300 group-hover:bg-[#160923] group-hover:text-[#B9FF82]">
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
+          </div>
+
+          {/* Right: Live Application Summary */}
+          <aside className="apply-reveal lg:sticky lg:top-24 lg:col-span-4">
+            <div className="rounded-2xl border border-[#F6E8FF]/[0.14] bg-[#160923]/90 p-6">
+              <div className="flex items-center justify-between border-b border-[#F6E8FF]/[0.1] pb-4">
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#B9FF82]">
+                  Summary
+                </span>
+                <span className="rounded-full border border-[#F6E8FF]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#D4BCE8]">
+                  {receipt ? "Submitted" : "Draft"}
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-5">
+                <div>
+                  <span className="text-xs text-[#D4BCE8]">Applicant</span>
+                  <p className="mt-1 truncate text-xl font-bold text-[#FBFBFB]">
+                    {watched.fullName?.trim()
+                      ? watched.fullName.trim()
+                      : "Your Name"}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4 border-y border-[#F6E8FF]/[0.1] py-4 text-sm">
+                  <div>
+                    <span className="block text-xs text-[#D4BCE8]">
+                      Branch / Year
+                    </span>
+                    <span className="mt-1 block truncate font-medium text-[#FBFBFB]">
+                      {watched.branch || "—"} ·{" "}
+                      <span className="text-[#B9FF82]">
+                        {watched.year ?? "SY"}
+                      </span>
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-[#D4BCE8]">
+                      Roll / PRN
+                    </span>
+                    <span className="mt-1 block truncate font-mono text-sm text-[#FBFBFB]">
+                      {watched.rollNumber?.trim()
+                        ? watched.rollNumber.trim().toUpperCase()
+                        : "—"}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="text-xs text-[#D4BCE8]">College Email</span>
+                  <p className="mt-1 truncate text-sm text-[#FBFBFB]">
+                    {watched.email?.trim() ? watched.email.trim() : "—"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}
