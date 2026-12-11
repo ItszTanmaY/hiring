@@ -410,3 +410,28 @@ export async function updateApplicantReviewRecord(
   if (!data) return null;
   return mapSupabaseRowToDTO(data as SupabaseApplicantRow);
 }
+
+export async function deleteApplicantRecord(id: string): Promise<boolean> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("applicants")
+    .delete()
+    .eq("id", id)
+    .select("id")
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
+export async function deleteAllApplicantRecords(): Promise<number> {
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("applicants")
+    .delete()
+    .not("id", "is", null)
+    .select("id");
+
+  if (error) throw error;
+  return data?.length ?? 0;
+}

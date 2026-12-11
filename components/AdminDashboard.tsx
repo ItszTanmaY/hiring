@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Search,
   Star,
+  Trash2,
   X,
 } from "lucide-react";
 import {
@@ -120,6 +121,12 @@ export function AdminDashboard() {
   const [savingReview, setSavingReview] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState(false);
+  const [deletingRecord, setDeletingRecord] = useState(false);
+  const [clearModalOpen, setClearModalOpen] = useState(false);
+  const [clearConfirmText, setClearConfirmText] = useState("");
+  const [clearingDb, setClearingDb] = useState(false);
+  const [clearError, setClearError] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
   const [refreshTick, setRefreshTick] = useState(0);
@@ -209,6 +216,7 @@ export function AdminDashboard() {
     setEditNotes(record.reviewerNotes ?? "");
     setSaveMessage(null);
     setSaveError(null);
+    setConfirmingDeleteId(false);
   };
 
   const handleSaveReview = async () => {
@@ -256,6 +264,87 @@ export function AdminDashboard() {
       setSaveError("Network error while saving review.");
     } finally {
       setSavingReview(false);
+    }
+  };
+
+  const handleDeleteApplicant = async () => {
+    if (!selectedApplicant) return;
+    setDeletingRecord(true);
+    setSaveError(null);
+
+    try {
+      const response = await fetch(
+        `/api/applicants/${encodeURIComponent(selectedApplicant._id)}`,
+        { method: "DELETE" }
+      );
+
+      if (response.status === 401) {
+        window.location.reload();
+        return;
+      }
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        deleted?: boolean;
+      };
+
+      if (!response.ok || !payload.deleted) {
+        setSaveError(payload.error || "Failed to delete applicant.");
+        return;
+      }
+
+      setApplicants((prev) =>
+        prev.filter((row) => row._id !== selectedApplicant._id)
+      );
+      setSelectedId(null);
+      setConfirmingDeleteId(false);
+      triggerRefresh();
+    } catch {
+      setSaveError("Network error while deleting applicant.");
+    } finally {
+      setDeletingRecord(false);
+    }
+  };
+
+  const handleClearDatabase = async () => {
+    if (clearConfirmText.trim() !== "DELETE") {
+      setClearError('Type "DELETE" to confirm clearing all database records.');
+      return;
+    }
+
+    setClearingDb(true);
+    setClearError(null);
+
+    try {
+      const response = await fetch("/api/applicants", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirm: "DELETE_ALL" }),
+      });
+
+      if (response.status === 401) {
+        window.location.reload();
+        return;
+      }
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        deletedCount?: number;
+      };
+
+      if (!response.ok) {
+        setClearError(payload.error || "Failed to clear database.");
+        return;
+      }
+
+      setSelectedId(null);
+      setClearModalOpen(false);
+      setClearConfirmText("");
+      triggerRefresh();
+    } catch {
+      setClearError("Network error while clearing database.");
+    } finally {
+      setClearingDb(false);
     }
   };
 
@@ -530,6 +619,7 @@ export function AdminDashboard() {
                 onClick={triggerRefresh}
                 disabled={loading}
                 aria-label="Refresh applicants"
+                title="Refresh"
                 className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] p-2.5 text-[#EDEAE2] transition-colors hover:border-[#D6B88D] hover:text-[#D6B88D] disabled:opacity-50"
               >
                 <RefreshCw
@@ -542,10 +632,26 @@ export function AdminDashboard() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={applicants.length === 0}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#D6B88D] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-200 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#D6B88D] px-3 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-200 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>CSV</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setClearError(null);
+                  setClearConfirmText("");
+                  setClearModalOpen(true);
+                }}
+                disabled={metrics.total === 0}
+                aria-label="Clear database"
+                title="Clear all database records"
+                className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[#E58A7B]/40 bg-[#0A0A0C] px-3 py-2.5 font-mono text-xs font-medium text-[#E58A7B] transition-colors hover:bg-[#E58A7B]/15 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="md:hidden lg:inline">Clear</span>
               </button>
             </div>
           </div>
@@ -897,26 +1003,144 @@ export function AdminDashboard() {
                   <p className="text-xs text-[#E58A7B]">{saveError}</p>
                 )}
 
-                <div className="flex items-center justify-between gap-3">
-                  {saveMessage ? (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#D6B88D]">
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{saveMessage}</span>
-                    </span>
-                  ) : (
-                    <span />
-                  )}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    {!confirmingDeleteId ? (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmingDeleteId(true)}
+                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-[#E58A7B]/35 bg-[#121215] px-3.5 py-2.5 font-mono text-xs text-[#E58A7B] transition-colors hover:bg-[#E58A7B]/15"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Delete Entry</span>
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleDeleteApplicant}
+                          disabled={deletingRecord}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-[#E58A7B] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-opacity disabled:opacity-60"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>
+                            {deletingRecord ? "Deleting..." : "Confirm Delete"}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingDeleteId(false)}
+                          disabled={deletingRecord}
+                          className="cursor-pointer rounded-[10px] border border-[#EDEAE2]/15 px-3 py-2.5 font-mono text-xs text-[#8E8B82] hover:text-[#EDEAE2]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+
+                    {saveMessage && (
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#D6B88D]">
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{saveMessage}</span>
+                      </span>
+                    )}
+                  </div>
 
                   <button
                     type="button"
                     onClick={handleSaveReview}
-                    disabled={savingReview}
+                    disabled={savingReview || deletingRecord}
                     className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#D6B88D] px-5 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-200 hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span>{savingReview ? "Saving..." : "Save Review"}</span>
                   </button>
                 </div>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Clear All Database Confirmation Modal */}
+      {clearModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Clear all database records"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4 backdrop-blur-sm"
+          onClick={() => !clearingDb && setClearModalOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-[#E58A7B]/40 bg-[#121215] p-6 shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E58A7B]">
+                  Danger Zone
+                </p>
+                <h2 className="mt-1 text-xl font-bold text-[#EDEAE2]">
+                  Clear All Applicants?
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => !clearingDb && setClearModalOpen(false)}
+                aria-label="Close modal"
+                className="cursor-pointer rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] p-1.5 text-[#8E8B82] hover:text-[#EDEAE2]"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="mt-3 text-sm leading-relaxed text-[#8E8B82]">
+              This will permanently delete all{" "}
+              <span className="font-semibold text-[#EDEAE2]">
+                {metrics.total}
+              </span>{" "}
+              application record{metrics.total === 1 ? "" : "s"} from your
+              Supabase database. Export CSV first if you want a backup.
+            </p>
+
+            <div className="mt-5">
+              <label
+                htmlFor="confirm-delete-input"
+                className="mb-2 block font-mono text-xs text-[#EDEAE2]"
+              >
+                Type <span className="text-[#E58A7B]">DELETE</span> to confirm:
+              </label>
+              <input
+                id="confirm-delete-input"
+                type="text"
+                value={clearConfirmText}
+                onChange={(e) => setClearConfirmText(e.target.value)}
+                placeholder="DELETE"
+                className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] px-3.5 py-2.5 font-mono text-base text-[#EDEAE2] placeholder:text-[#8E8B82]/45 focus:border-[#E58A7B] focus:outline-none"
+              />
+            </div>
+
+            {clearError && (
+              <p className="mt-2.5 text-xs text-[#E58A7B]">{clearError}</p>
+            )}
+
+            <div className="mt-6 flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setClearModalOpen(false)}
+                disabled={clearingDb}
+                className="cursor-pointer rounded-lg border border-[#EDEAE2]/15 px-4 py-2 font-mono text-xs text-[#8E8B82] hover:text-[#EDEAE2]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleClearDatabase}
+                disabled={clearingDb || clearConfirmText.trim() !== "DELETE"}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#E58A7B] px-4 py-2 font-mono text-xs font-semibold text-[#0A0A0C] transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{clearingDb ? "Clearing..." : "Delete All Records"}</span>
+              </button>
             </div>
           </div>
         </div>
