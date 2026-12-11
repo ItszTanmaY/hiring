@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/auth";
 import {
+  describeSafeDbError,
   getActiveDbProvider,
   isValidApplicantIdForProvider,
   updateApplicantReviewRecord,
@@ -153,7 +154,13 @@ export async function PATCH(
   } catch (error) {
     console.error("[PATCH /api/applicants/[id]] Error:", error);
     return NextResponse.json(
-      { error: "Unable to update applicant right now." },
+      {
+        error: describeSafeDbError(
+          provider,
+          error,
+          "Unable to update applicant right now."
+        ),
+      },
       { status: 500 }
     );
   }

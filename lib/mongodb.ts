@@ -21,6 +21,8 @@ async function connectWithSrvFallback(uri: string): Promise<typeof mongoose> {
   const options = {
     maxPoolSize: 10,
     bufferCommands: false,
+    serverSelectionTimeoutMS: 6_000,
+    connectTimeoutMS: 6_000,
   };
 
   try {

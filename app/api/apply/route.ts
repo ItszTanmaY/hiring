@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   createApplicantRecord,
+  describeSafeDbError,
   getActiveDbProvider,
 } from "@/lib/applicants-repo";
 import {
@@ -162,8 +163,11 @@ export async function POST(request: NextRequest) {
     console.error("[POST /api/apply] Error:", error);
     return NextResponse.json(
       {
-        error:
-          "Unable to submit your application right now. Please try again shortly.",
+        error: describeSafeDbError(
+          getActiveDbProvider(),
+          error,
+          "Unable to submit your application right now. Please try again shortly."
+        ),
       },
       { status: 500 }
     );

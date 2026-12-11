@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyAdminSession } from "@/lib/auth";
 import {
+  describeSafeDbError,
   getActiveDbProvider,
   listApplicantsWithMetrics,
 } from "@/lib/applicants-repo";
@@ -48,7 +49,13 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[GET /api/applicants] Error:", error);
     return NextResponse.json(
-      { error: "Unable to load applicants right now." },
+      {
+        error: describeSafeDbError(
+          getActiveDbProvider(),
+          error,
+          "Unable to load applicants right now."
+        ),
+      },
       { status: 500 }
     );
   }

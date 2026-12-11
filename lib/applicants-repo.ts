@@ -59,6 +59,53 @@ export function getActiveDbProvider(): DbProvider | null {
   return null;
 }
 
+/**
+ * Maps database runtime errors into safe, actionable messages without
+ * exposing secrets, tokens, or connection URIs.
+ */
+export function describeSafeDbError(
+  provider: DbProvider | null,
+  error: unknown,
+  fallbackMessage: string
+): string {
+  const obj =
+    error && typeof error === "object"
+      ? (error as { code?: string | number; message?: string; details?: string; name?: string })
+      : {};
+  const code = String(obj.code ?? "");
+  const text = `${obj.name ?? ""} ${obj.message ?? ""} ${obj.details ?? ""}`;
+
+  if (provider === "supabase") {
+    if (
+      code === "42P01" ||
+      code === "PGRST205" ||
+      /does not exist|schema cache|relation .*applicants/i.test(text)
+    ) {
+      return "Supabase table 'public.applicants' does not exist yet. Run supabase/schema.sql in Supabase SQL Editor.";
+    }
+    if (/invalid api key|jwt|unauthorized|permission denied|401|403/i.test(text)) {
+      return "Supabase key was rejected. Verify NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in Vercel Environment Variables.";
+    }
+    if (/fetch failed|enotfound|econnrefused|network/i.test(text)) {
+      return "Unable to reach Supabase URL. Verify NEXT_PUBLIC_SUPABASE_URL in Vercel Environment Variables.";
+    }
+  }
+
+  if (provider === "mongodb") {
+    if (/bad auth|authentication failed|auth failed/i.test(text)) {
+      return "MongoDB authentication failed. Verify the database username and password in MONGODB_URI.";
+    }
+    if (/querySrv|ENOTFOUND|ECONNREFUSED/i.test(text)) {
+      return "MongoDB cluster host could not be resolved. Check your MONGODB_URI cluster host (e.g. cluster0.1aesvgn.mongodb.net) or connect Supabase.";
+    }
+    if (/ServerSelectionError|timed out|whitelist|topology/i.test(text)) {
+      return "Cannot reach MongoDB Atlas (connection timed out). Allow 0.0.0.0/0 in Atlas Network Access, or switch to Supabase env vars.";
+    }
+  }
+
+  return fallbackMessage;
+}
+
 function generateApplicationId(): string {
   const token = randomBytes(3).toString("hex").toString().toUpperCase().slice(0, 4);
   return `GXC-2026-${token}`;
