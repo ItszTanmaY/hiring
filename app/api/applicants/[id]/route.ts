@@ -1,9 +1,11 @@
-import mongoose from "mongoose";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/auth";
-import { connectDB } from "@/lib/mongodb";
-import { Applicant } from "@/models/Applicant";
+import {
+  getActiveDbProvider,
+  isValidApplicantIdForProvider,
+  updateApplicantReviewRecord,
+} from "@/lib/applicants-repo";
 import { hasUnsafeMongoKeys } from "@/lib/application-schema";
 import {
   checkIpRateLimit,
@@ -39,11 +41,12 @@ export async function PATCH(
     );
   }
 
-  if (!process.env.MONGODB_URI) {
+  const provider = getActiveDbProvider();
+  if (!provider) {
     return NextResponse.json(
       {
         error:
-          "Database is not connected yet (add MONGODB_URI in your Vercel Environment Variables and redeploy).",
+          "Database is not connected yet (add NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY or MONGODB_URI in Vercel Environment Variables and redeploy).",
       },
       { status: 503 }
     );
@@ -51,7 +54,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    if (!mongoose.isValidObjectId(id)) {
+    if (!isValidApplicantIdForProvider(id, provider)) {
       return NextResponse.json(
         { error: "Invalid applicant identifier." },
         { status: 400 }
@@ -115,7 +118,12 @@ export async function PATCH(
       );
     }
 
-    const updateFields: Record<string, unknown> = {};
+    const updateFields: {
+      status?: "new" | "under_review" | "shortlisted" | "rejected";
+      rating?: number;
+      reviewerNotes?: string;
+    } = {};
+
     if (parsed.data.status !== undefined) {
       updateFields.status = parsed.data.status;
     }
@@ -133,14 +141,7 @@ export async function PATCH(
       );
     }
 
-    await connectDB();
-
-    const updated = await Applicant.findByIdAndUpdate(
-      id,
-      { $set: updateFields },
-      { new: true, runValidators: true }
-    ).lean();
-
+    const updated = await updateApplicantReviewRecord(id, updateFields);
     if (!updated) {
       return NextResponse.json(
         { error: "Applicant not found." },

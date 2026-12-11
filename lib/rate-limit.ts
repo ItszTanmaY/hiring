@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase-admin";
 import { RateLimitBucket } from "@/models/RateLimitBucket";
 
 interface RateLimitEntry {
@@ -104,7 +105,7 @@ export function checkIpRateLimit(
 
 /**
  * Two-tier rate limiter: blocks burst abuse in memory first, then enforces a
- * distributed fixed-window counter in MongoDB when MONGODB_URI is configured.
+ * distributed fixed-window counter in Supabase Postgres or MongoDB when configured.
  */
 export async function checkDistributedRateLimit(
   key: string,
@@ -112,17 +113,60 @@ export async function checkDistributedRateLimit(
   windowMs: number
 ): Promise<RateLimitResult> {
   const memoryResult = checkIpRateLimit(key, maxRequests, windowMs);
-  if (!memoryResult.allowed || !process.env.MONGODB_URI) {
+  if (!memoryResult.allowed) {
+    return memoryResult;
+  }
+
+  const now = Date.now();
+  const bucketStart = Math.floor(now / windowMs) * windowMs;
+  const bucketEnd = bucketStart + windowMs;
+  const bucketKey = `${key}:${bucketStart}`;
+  const retryAfterSeconds = Math.max(1, Math.ceil((bucketEnd - now) / 1000));
+
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = getSupabaseAdmin();
+      const { data: countData, error: rpcError } = await supabase.rpc(
+        "consume_rate_limit",
+        {
+          p_key: bucketKey,
+          p_expires_at: new Date(bucketEnd + 5_000).toISOString(),
+        }
+      );
+
+      if (rpcError) {
+        console.warn("[rate-limit] Supabase RPC fallback to memory:", rpcError.message);
+        return memoryResult;
+      }
+
+      const currentCount = typeof countData === "number" ? countData : 1;
+      if (currentCount > maxRequests) {
+        return {
+          allowed: false,
+          limit: maxRequests,
+          remaining: 0,
+          retryAfterSeconds,
+        };
+      }
+
+      return {
+        allowed: true,
+        limit: maxRequests,
+        remaining: Math.max(0, maxRequests - currentCount),
+        retryAfterSeconds: 0,
+      };
+    } catch (err) {
+      console.warn("[rate-limit] Supabase fallback to memory limiter:", err);
+      return memoryResult;
+    }
+  }
+
+  if (!process.env.MONGODB_URI) {
     return memoryResult;
   }
 
   try {
     await connectDB();
-    const now = Date.now();
-    const bucketStart = Math.floor(now / windowMs) * windowMs;
-    const bucketEnd = bucketStart + windowMs;
-    const bucketKey = `${key}:${bucketStart}`;
-
     const doc = await RateLimitBucket.findOneAndUpdate(
       { key: bucketKey },
       {
@@ -140,7 +184,7 @@ export async function checkDistributedRateLimit(
         allowed: false,
         limit: maxRequests,
         remaining: 0,
-        retryAfterSeconds: Math.max(1, Math.ceil((bucketEnd - now) / 1000)),
+        retryAfterSeconds,
       };
     }
 
@@ -151,7 +195,7 @@ export async function checkDistributedRateLimit(
       retryAfterSeconds: 0,
     };
   } catch (err) {
-    console.warn("[rate-limit] Distributed fallback to memory limiter:", err);
+    console.warn("[rate-limit] MongoDB fallback to memory limiter:", err);
     return memoryResult;
   }
 }

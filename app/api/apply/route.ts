@@ -1,7 +1,8 @@
-import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
-import { connectDB } from "@/lib/mongodb";
-import { Applicant } from "@/models/Applicant";
+import {
+  createApplicantRecord,
+  getActiveDbProvider,
+} from "@/lib/applicants-repo";
 import {
   checkDistributedRateLimit,
   checkIpRateLimit,
@@ -17,32 +18,6 @@ import {
 } from "@/lib/application-schema";
 
 const MAX_BODY_BYTES = 32_768;
-
-function generateApplicationId(): string {
-  const token = randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
-  return `GXC-2026-${token}`;
-}
-
-function isDuplicateKeyError(error: unknown): {
-  isDuplicate: boolean;
-  field?: string;
-} {
-  if (!error || typeof error !== "object") {
-    return { isDuplicate: false };
-  }
-  const errObj = error as {
-    code?: number;
-    keyPattern?: Record<string, unknown>;
-    cause?: { code?: number; keyPattern?: Record<string, unknown> };
-  };
-  const code = errObj.code ?? errObj.cause?.code;
-  if (code !== 11000) {
-    return { isDuplicate: false };
-  }
-  const pattern = errObj.keyPattern ?? errObj.cause?.keyPattern ?? {};
-  const field = Object.keys(pattern)[0];
-  return { isDuplicate: true, field };
-}
 
 export async function POST(request: NextRequest) {
   try {
@@ -140,23 +115,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const data = parsed.data;
-    const emailNormalized = normalizeEmail(data.email);
-    const phoneNormalized = normalizeIndianPhone(data.phone);
-    const rollNumberNormalized = normalizeRollNumber(data.rollNumber);
-
-    // 6. Connect to MongoDB, verify duplicates & persist applicant atomically
-    if (!process.env.MONGODB_URI) {
+    // 6. Verify active database provider (Supabase Postgres preferred, MongoDB supported)
+    if (!getActiveDbProvider()) {
       return NextResponse.json(
         {
           error:
-            "Application database is not configured yet (MONGODB_URI is missing on the server).",
+            "Application database is not configured yet. Add Supabase (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) or MONGODB_URI in Vercel Environment Variables and redeploy.",
         },
         { status: 503 }
       );
     }
-
-    await connectDB();
 
     // Distributed rate limit across serverless instances (max 10 submissions / 10 minutes per IP)
     const sustainedLimit = await checkDistributedRateLimit(
@@ -177,79 +145,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const existing = await Applicant.findOne({
-      $or: [{ emailNormalized }, { rollNumberNormalized }],
-    })
-      .select("emailNormalized rollNumberNormalized")
-      .lean();
+    const data = parsed.data;
+    const result = await createApplicantRecord({
+      data,
+      emailNormalized: normalizeEmail(data.email),
+      phoneNormalized: normalizeIndianPhone(data.phone),
+      rollNumberNormalized: normalizeRollNumber(data.rollNumber),
+    });
 
-    if (existing) {
-      const detail =
-        existing.emailNormalized === emailNormalized
-          ? "An application with this college email has already been submitted."
-          : "An application with this Roll Number / PRN has already been submitted.";
-      return NextResponse.json({ error: detail }, { status: 409 });
+    if (result.status === "duplicate") {
+      return NextResponse.json({ error: result.detail }, { status: 409 });
     }
 
-    let created = null;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      const applicationId = generateApplicationId();
-      try {
-        created = await Applicant.create({
-          applicationId,
-          fullName: data.fullName,
-          email: emailNormalized,
-          emailNormalized,
-          phone: phoneNormalized,
-          rollNumber: data.rollNumber,
-          rollNumberNormalized,
-          branch: data.branch,
-          year: data.year,
-          primaryDomain: data.primaryDomain,
-          secondaryDomain: data.secondaryDomain,
-          skills: data.skills,
-          githubUrl: data.githubUrl,
-          linkedinUrl: data.linkedinUrl,
-          portfolioUrl: data.portfolioUrl,
-          resumeUrl: data.resumeUrl,
-          whyJoin: data.whyJoin,
-          projectHighlight: data.projectHighlight,
-        });
-        break;
-      } catch (err) {
-        const dup = isDuplicateKeyError(err);
-        if (dup.isDuplicate) {
-          if (dup.field === "applicationId" && attempt < 2) {
-            continue;
-          }
-          const detail =
-            dup.field === "rollNumberNormalized"
-              ? "An application with this Roll Number / PRN has already been submitted."
-              : dup.field === "email" || dup.field === "emailNormalized"
-                ? "An application with this college email has already been submitted."
-                : "You have already submitted an application.";
-          return NextResponse.json({ error: detail }, { status: 409 });
-        }
-        throw err;
-      }
-    }
-
-    if (!created) {
-      return NextResponse.json(
-        { error: "Could not allocate an application ID. Please retry." },
-        { status: 500 }
-      );
-    }
-
-    return NextResponse.json(
-      {
-        applicationId: created.applicationId,
-        fullName: created.fullName,
-        primaryDomain: created.primaryDomain,
-        createdAt: created.createdAt,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json(result.applicant, { status: 201 });
   } catch (error) {
     console.error("[POST /api/apply] Error:", error);
     return NextResponse.json(
