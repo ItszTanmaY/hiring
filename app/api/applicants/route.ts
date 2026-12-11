@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyAdminSession } from "@/lib/auth";
 import {
-  describeSafeDbError,
-  getActiveDbProvider,
+  describeSafeSupabaseError,
   listApplicantsWithMetrics,
 } from "@/lib/applicants-repo";
+import {
+  getMissingSupabaseEnvVars,
+  isSupabaseConfigured,
+} from "@/lib/supabase-admin";
 import {
   checkIpRateLimit,
   getClientIp,
@@ -26,11 +29,11 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (!getActiveDbProvider()) {
+  if (!isSupabaseConfigured()) {
+    const missing = getMissingSupabaseEnvVars().join(", ");
     return NextResponse.json(
       {
-        error:
-          "Database is not connected yet (add NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY or MONGODB_URI in Vercel Environment Variables and redeploy).",
+        error: `Supabase is not connected yet (missing ${missing} in Vercel Environment Variables — add them and redeploy).`,
       },
       { status: 503 }
     );
@@ -50,8 +53,7 @@ export async function GET(request: NextRequest) {
     console.error("[GET /api/applicants] Error:", error);
     return NextResponse.json(
       {
-        error: describeSafeDbError(
-          getActiveDbProvider(),
+        error: describeSafeSupabaseError(
           error,
           "Unable to load applicants right now."
         ),

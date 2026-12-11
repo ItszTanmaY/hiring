@@ -28,6 +28,23 @@ export function isSupabaseConfigured(): boolean {
   return getSupabaseCredentials() !== null;
 }
 
+export function getMissingSupabaseEnvVars(): string[] {
+  const missing: string[] = [];
+  const hasUrl = Boolean(
+    (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim()
+  );
+  const hasKey = Boolean(
+    (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
+      process.env.SUPABASE_SECRET_KEY ||
+      ""
+    ).trim()
+  );
+  if (!hasUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
+  if (!hasKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+  return missing;
+}
+
 /**
  * Server-only Supabase client authenticated with the service_role/secret key.
  * Never import or expose this in client components.
@@ -36,7 +53,7 @@ export function getSupabaseAdmin(): SupabaseClient {
   const creds = getSupabaseCredentials();
   if (!creds) {
     throw new Error(
-      "Supabase environment variables (NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) are not configured."
+      `Missing Supabase environment variable(s): ${getMissingSupabaseEnvVars().join(", ")}.`
     );
   }
 

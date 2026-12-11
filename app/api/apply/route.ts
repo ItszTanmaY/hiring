@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
   createApplicantRecord,
-  describeSafeDbError,
-  getActiveDbProvider,
+  describeSafeSupabaseError,
 } from "@/lib/applicants-repo";
+import {
+  getMissingSupabaseEnvVars,
+  isSupabaseConfigured,
+} from "@/lib/supabase-admin";
 import {
   checkDistributedRateLimit,
   checkIpRateLimit,
@@ -116,12 +119,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 6. Verify active database provider (Supabase Postgres preferred, MongoDB supported)
-    if (!getActiveDbProvider()) {
+    // 6. Verify Supabase configuration
+    if (!isSupabaseConfigured()) {
+      const missing = getMissingSupabaseEnvVars().join(", ");
       return NextResponse.json(
         {
-          error:
-            "Application database is not configured yet. Add Supabase (NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY) or MONGODB_URI in Vercel Environment Variables and redeploy.",
+          error: `Supabase is not configured on the server yet (missing ${missing} in Vercel Environment Variables).`,
         },
         { status: 503 }
       );
@@ -163,8 +166,7 @@ export async function POST(request: NextRequest) {
     console.error("[POST /api/apply] Error:", error);
     return NextResponse.json(
       {
-        error: describeSafeDbError(
-          getActiveDbProvider(),
+        error: describeSafeSupabaseError(
           error,
           "Unable to submit your application right now. Please try again shortly."
         ),

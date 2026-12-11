@@ -2,11 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { verifyAdminSession } from "@/lib/auth";
 import {
-  describeSafeDbError,
-  getActiveDbProvider,
-  isValidApplicantIdForProvider,
+  describeSafeSupabaseError,
+  isValidApplicantId,
   updateApplicantReviewRecord,
 } from "@/lib/applicants-repo";
+import {
+  getMissingSupabaseEnvVars,
+  isSupabaseConfigured,
+} from "@/lib/supabase-admin";
 import { hasUnsafeMongoKeys } from "@/lib/application-schema";
 import {
   checkIpRateLimit,
@@ -42,12 +45,11 @@ export async function PATCH(
     );
   }
 
-  const provider = getActiveDbProvider();
-  if (!provider) {
+  if (!isSupabaseConfigured()) {
+    const missing = getMissingSupabaseEnvVars().join(", ");
     return NextResponse.json(
       {
-        error:
-          "Database is not connected yet (add NEXT_PUBLIC_SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY or MONGODB_URI in Vercel Environment Variables and redeploy).",
+        error: `Supabase is not connected yet (missing ${missing} in Vercel Environment Variables — add them and redeploy).`,
       },
       { status: 503 }
     );
@@ -55,7 +57,7 @@ export async function PATCH(
 
   try {
     const { id } = await context.params;
-    if (!isValidApplicantIdForProvider(id, provider)) {
+    if (!isValidApplicantId(id)) {
       return NextResponse.json(
         { error: "Invalid applicant identifier." },
         { status: 400 }
@@ -155,8 +157,7 @@ export async function PATCH(
     console.error("[PATCH /api/applicants/[id]] Error:", error);
     return NextResponse.json(
       {
-        error: describeSafeDbError(
-          provider,
+        error: describeSafeSupabaseError(
           error,
           "Unable to update applicant right now."
         ),
