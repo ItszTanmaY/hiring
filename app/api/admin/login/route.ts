@@ -105,9 +105,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const isHttps =
+      request.headers.get("x-forwarded-proto") === "https" ||
+      request.nextUrl.protocol === "https:";
     const token = createAdminSessionToken();
     const response = NextResponse.json({ authenticated: true }, { status: 200 });
-    response.cookies.set(ADMIN_COOKIE_NAME, token, getAdminCookieOptions());
+    response.cookies.set(
+      ADMIN_COOKIE_NAME,
+      token,
+      getAdminCookieOptions(undefined, isHttps)
+    );
     return response;
   } catch (error) {
     console.error("[POST /api/admin/login] Error:", error);

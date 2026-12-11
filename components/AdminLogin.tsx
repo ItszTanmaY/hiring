@@ -3,11 +3,9 @@
 import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, ArrowRight, Lock } from "lucide-react";
 
 export function AdminLogin() {
-  const router = useRouter();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,7 +38,7 @@ export function AdminLogin() {
       }
 
       setPassword("");
-      router.refresh();
+      window.location.reload();
     } catch {
       setError("Network error while signing in. Please try again.");
     } finally {

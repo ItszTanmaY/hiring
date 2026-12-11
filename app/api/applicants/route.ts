@@ -24,6 +24,16 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json(
+      {
+        error:
+          "Database is not connected yet (add MONGODB_URI in your Vercel Environment Variables and redeploy).",
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     await connectDB();
 

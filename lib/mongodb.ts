@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import mongoose from "mongoose";
 
 interface MongooseCache {
@@ -16,6 +17,28 @@ const cached: MongooseCache = globalThis.__mongooseCache ?? {
 
 globalThis.__mongooseCache = cached;
 
+async function connectWithSrvFallback(uri: string): Promise<typeof mongoose> {
+  const options = {
+    maxPoolSize: 10,
+    bufferCommands: false,
+  };
+
+  try {
+    return await mongoose.connect(uri, options);
+  } catch (error) {
+    const errMsg = error instanceof Error ? error.message : String(error);
+    if (
+      uri.startsWith("mongodb+srv://") &&
+      /querySrv|ECONNREFUSED|ENOTFOUND/i.test(errMsg)
+    ) {
+      // Some local Windows/ISP DNS resolvers refuse SRV queries; retry once with public DNS
+      dns.setServers(["8.8.8.8", "1.1.1.1"]);
+      return await mongoose.connect(uri, options);
+    }
+    throw error;
+  }
+}
+
 export async function connectDB(): Promise<typeof mongoose> {
   if (cached.conn) {
     return cached.conn;
@@ -29,11 +52,7 @@ export async function connectDB(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose
-      .connect(uri, {
-        maxPoolSize: 10,
-        bufferCommands: false,
-      })
+    cached.promise = connectWithSrvFallback(uri)
       .then((instance) => instance)
       .catch((error) => {
         cached.promise = null;

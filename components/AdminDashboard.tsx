@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -95,8 +94,6 @@ function escapeCsvCell(value: unknown): string {
 }
 
 export function AdminDashboard() {
-  const router = useRouter();
-
   const [applicants, setApplicants] = useState<ApplicantRecord[]>([]);
   const [metrics, setMetrics] = useState<MetricsData>({
     total: 0,
@@ -154,7 +151,7 @@ export function AdminDashboard() {
         if (!active) return;
 
         if (response.status === 401) {
-          router.refresh();
+          window.location.reload();
           return;
         }
 
@@ -192,7 +189,7 @@ export function AdminDashboard() {
     return () => {
       active = false;
     };
-  }, [debouncedQuery, domainFilter, yearFilter, statusFilter, refreshTick, router]);
+  }, [debouncedQuery, domainFilter, yearFilter, statusFilter, refreshTick]);
 
   const triggerRefresh = useCallback(() => {
     setLoading(true);
@@ -235,7 +232,7 @@ export function AdminDashboard() {
       );
 
       if (response.status === 401) {
-        router.refresh();
+        window.location.reload();
         return;
       }
 
@@ -266,7 +263,7 @@ export function AdminDashboard() {
     setLoggingOut(true);
     try {
       await fetch("/api/admin/logout", { method: "POST" });
-      router.refresh();
+      window.location.reload();
     } finally {
       setLoggingOut(false);
     }

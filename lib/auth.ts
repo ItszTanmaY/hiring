@@ -1,13 +1,9 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE_NAME = "genxcode_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 const DEFAULT_ADMIN_PASSWORD = "genx.code.26";
-
-declare global {
-  var __genxcodeEphemeralSecret: string | undefined;
-}
 
 interface SessionPayload {
   role: "admin";
@@ -24,10 +20,10 @@ function getSessionSecret(): string {
   if (configured && configured.length >= 16) {
     return configured;
   }
-  if (!globalThis.__genxcodeEphemeralSecret) {
-    globalThis.__genxcodeEphemeralSecret = randomBytes(32).toString("hex");
-  }
-  return globalThis.__genxcodeEphemeralSecret;
+  // Derive a deterministic HMAC key across serverless instances when ADMIN_SESSION_SECRET is unset
+  return createHash("sha256")
+    .update(`genxcode-session-v1:${getExpectedAdminPassword()}`, "utf8")
+    .digest("hex");
 }
 
 function getExpectedAdminPassword(): string {
@@ -120,11 +116,14 @@ export async function verifyAdminSession(): Promise<boolean> {
   return verifyAdminSessionToken(token);
 }
 
-export function getAdminCookieOptions(maxAge = SESSION_TTL_SECONDS) {
+export function getAdminCookieOptions(
+  maxAge = SESSION_TTL_SECONDS,
+  isHttps = process.env.NODE_ENV === "production"
+) {
   return {
     httpOnly: true,
     sameSite: "lax" as const,
-    secure: process.env.NODE_ENV === "production",
+    secure: isHttps,
     path: "/",
     maxAge,
   };
