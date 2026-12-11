@@ -1,16 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #1b0832;
-  --bg-surface: #280e49;
-  --bg-elevated: #361460;
-  --text-primary: #fbfbfb;
-  --text-secondary: #d4bce8;
-  --text-muted: #9c7eb8;
-  --accent: #b9ff82;
-  --accent-lilac: #c98bf2;
-  --accent-foreground: #160923;
-  --border-hairline: rgba(246, 232, 255, 0.14);
+  --bg-primary: #0a0a0c;
+  --bg-surface: #121215;
+  --bg-elevated: #18181c;
+  --text-primary: #edeae2;
+  --text-secondary: #8e8b82;
+  --text-muted: #5e5b54;
+  --accent: #d6b88d;
+  --accent-foreground: #0a0a0c;
+  --border-hairline: rgba(237, 234, 226, 0.1);
 }
 
 @theme inline {
@@ -58,7 +57,7 @@
   }
 }
 
-/* Tactile stipple/film grain texture matching Cyera's space canvas */
+/* Tactile stipple/film grain texture */
 .bg-noise-overlay {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   background-repeat: repeat;
@@ -77,9 +76,9 @@
 .cta-shimmer-text {
   background-image: linear-gradient(
     110deg,
-    #fbfbfb 18%,
-    #b48eda 48%,
-    #fbfbfb 78%
+    #edeae2 18%,
+    #d6b88d 48%,
+    #edeae2 78%
   );
   background-size: 220% 100%;
   -webkit-background-clip: text;
@@ -91,9 +90,9 @@
 .group:hover .cta-shimmer-text {
   background-image: linear-gradient(
     110deg,
-    #160923 18%,
-    #6d2d93 48%,
-    #160923 78%
+    #0a0a0c 18%,
+    #785e38 48%,
+    #0a0a0c 78%
   );
 }
 

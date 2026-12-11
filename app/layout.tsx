@@ -34,7 +34,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#1B0832] text-[#FBFBFB] font-sans">
+      <body className="min-h-full flex flex-col bg-[#0A0A0C] text-[#EDEAE2] font-sans">
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>

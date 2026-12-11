@@ -15,7 +15,7 @@ interface Shard {
   rotSpeed: number;
   driftSpeed: number;
   phase: number;
-  tone: "mint" | "orchid" | "lavender";
+  tone: "champagne" | "mist" | "alabaster";
 }
 
 function createShards(): Shard[] {
@@ -25,7 +25,7 @@ function createShards(): Shard[] {
     const rad = (seed * Math.PI) / 180;
     const dist = 0.24 + ((i * 19) % 44) / 100;
     const tone: Shard["tone"] =
-      i % 6 === 0 ? "mint" : i % 2 === 0 ? "orchid" : "lavender";
+      i % 5 === 0 ? "champagne" : i % 2 === 0 ? "mist" : "alabaster";
     items.push({
       x: Math.cos(rad) * dist,
       y: Math.sin(rad) * dist * 0.7,
@@ -74,7 +74,6 @@ function drawCelAsteroid(
   ctx.fillStyle = fillDark;
   ctx.fill();
 
-  // Lit top-left facet
   ctx.beginPath();
   ctx.moveTo(pts[0][0] * r, pts[0][1] * r);
   ctx.lineTo(pts[1][0] * r, pts[1][1] * r);
@@ -85,14 +84,13 @@ function drawCelAsteroid(
   ctx.fillStyle = fillMid;
   ctx.fill();
 
-  // Crisp cel-shaded ink outline & internal ridge lines
   ctx.beginPath();
   pts.forEach(([px, py], i) => {
     if (i === 0) ctx.moveTo(px * r, py * r);
     else ctx.lineTo(px * r, py * r);
   });
   ctx.closePath();
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -103,14 +101,14 @@ function drawCelAsteroid(
   ctx.moveTo(-0.35 * r, 0.2 * r);
   ctx.lineTo(0.05 * r, -0.1 * r);
   ctx.lineTo(pts[3][0] * r, pts[3][1] * r);
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 1.4;
   ctx.stroke();
 
   ctx.restore();
 }
 
-function drawMintCrystal(
+function drawChampagneCrystal(
   ctx: CanvasRenderingContext2D,
   cx: number,
   cy: number,
@@ -121,16 +119,14 @@ function drawMintCrystal(
   ctx.translate(cx, cy);
   ctx.rotate(rotation);
 
-  // Subtle mint glow halo
   const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.9);
-  glow.addColorStop(0, "rgba(185, 255, 130, 0.26)");
-  glow.addColorStop(1, "rgba(185, 255, 130, 0)");
+  glow.addColorStop(0, "rgba(214, 184, 141, 0.28)");
+  glow.addColorStop(1, "rgba(214, 184, 141, 0)");
   ctx.fillStyle = glow;
   ctx.beginPath();
   ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2);
   ctx.fill();
 
-  // Hexagonal faceted crystal
   const hex: [number, number][] = [];
   for (let i = 0; i < 6; i++) {
     const a = (i * Math.PI) / 3 - Math.PI / 6;
@@ -140,34 +136,31 @@ function drawMintCrystal(
   ctx.beginPath();
   hex.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.closePath();
-  ctx.fillStyle = "#B9FF82";
+  ctx.fillStyle = "#D6B88D";
   ctx.fill();
 
-  // Lighter top facet
   ctx.beginPath();
   ctx.moveTo(hex[4][0], hex[4][1]);
   ctx.lineTo(hex[5][0], hex[5][1]);
   ctx.lineTo(hex[0][0], hex[0][1]);
   ctx.lineTo(0, -r * 0.12);
   ctx.closePath();
-  ctx.fillStyle = "#D4FFB0";
+  ctx.fillStyle = "#EDEAE2";
   ctx.fill();
 
-  // Slightly deeper bottom-right facet
   ctx.beginPath();
   ctx.moveTo(hex[0][0], hex[0][1]);
   ctx.lineTo(hex[1][0], hex[1][1]);
   ctx.lineTo(hex[2][0], hex[2][1]);
   ctx.lineTo(0, r * 0.22);
   ctx.closePath();
-  ctx.fillStyle = "#8BE863";
+  ctx.fillStyle = "#B39366";
   ctx.fill();
 
-  // Dark-violet ink outline & inner crystal facet lines
   ctx.beginPath();
   hex.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
   ctx.closePath();
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 1.8;
   ctx.stroke();
 
@@ -180,7 +173,7 @@ function drawMintCrystal(
   ctx.lineTo(hex[2][0], hex[2][1]);
   ctx.moveTo(0, r * 0.22);
   ctx.lineTo(hex[3][0], hex[3][1]);
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 1.25;
   ctx.stroke();
 
@@ -200,59 +193,49 @@ function drawCelProbe(
   ctx.translate(cx, cy);
   ctx.rotate(-0.08 + tiltX * 0.08);
 
-  // Soft purple aura behind probe
   const aura = ctx.createRadialGradient(0, 0, r * 0.4, 0, 0, r * 2.1);
-  aura.addColorStop(0, "rgba(216, 168, 255, 0.3)");
-  aura.addColorStop(0.55, "rgba(130, 56, 200, 0.15)");
-  aura.addColorStop(1, "rgba(81, 27, 130, 0)");
+  aura.addColorStop(0, "rgba(214, 184, 141, 0.22)");
+  aura.addColorStop(0.55, "rgba(163, 184, 204, 0.08)");
+  aura.addColorStop(1, "rgba(10, 10, 12, 0)");
   ctx.fillStyle = aura;
   ctx.beginPath();
   ctx.arc(0, 0, r * 2.1, 0, Math.PI * 2);
   ctx.fill();
 
-  // Glowing blue-violet thruster ring underneath
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(0, r * 0.96, r * 0.36, r * 0.12, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#5B4AE6";
+  ctx.fillStyle = "#8C7452";
   ctx.fill();
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 1.75;
   ctx.stroke();
   ctx.beginPath();
   ctx.ellipse(0, r * 0.96, r * 0.22, r * 0.07, 0, 0, Math.PI * 2);
-  ctx.fillStyle = "#9FB8FF";
+  ctx.fillStyle = "#EDEAE2";
   ctx.fill();
   ctx.restore();
 
-  // Main sphere body clipped for clean cel-shaded shadow & highlight bands
   ctx.save();
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
   ctx.clip();
 
-  // Mid lilac base
-  ctx.fillStyle = "#B673EA";
+  ctx.fillStyle = "#2E2D32";
   ctx.fillRect(-r, -r, r * 2, r * 2);
 
-  // Top-left bright lilac highlight
   ctx.beginPath();
   ctx.arc(-r * 0.26, -r * 0.28, r * 0.96, 0, Math.PI * 2);
-  ctx.fillStyle = "#D8A8FF";
+  ctx.fillStyle = "#48454D";
   ctx.fill();
 
-  // Stepped deeper violet shadow on bottom-right
-  ctx.beginPath();
-  ctx.arc(r * 0.12, r * 0.18, r * 1.05, 0, Math.PI * 2);
-  ctx.rect(-r, -r, r * 2, r * 2);
-  ctx.fillStyle = "rgba(86, 32, 140, 0.42)";
   ctx.beginPath();
   ctx.arc(r * 0.58, r * 0.55, r * 1.08, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(14, 14, 18, 0.6)";
   ctx.fill();
 
-  // Panel seam lines
-  ctx.strokeStyle = "rgba(22, 9, 35, 0.55)";
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = "rgba(214, 184, 141, 0.28)";
+  ctx.lineWidth = 1.3;
   ctx.beginPath();
   ctx.ellipse(0, 0, r * 0.82, r * 1.02, 0, 0, Math.PI * 2);
   ctx.stroke();
@@ -261,14 +244,12 @@ function drawCelProbe(
   ctx.stroke();
   ctx.restore();
 
-  // Outer crisp dark-violet sphere ink outline
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 2.2;
   ctx.stroke();
 
-  // Recessed rounded-rectangular visor window
   const vw = r * 0.92;
   const vh = r * 0.62;
   const vx = -vw * 0.48 + tiltX * 6;
@@ -277,18 +258,17 @@ function drawCelProbe(
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(vx, vy, vw, vh, r * 0.18);
-  ctx.fillStyle = "#2E1252";
+  ctx.fillStyle = "#121215";
   ctx.fill();
   ctx.clip();
 
-  // Inner visor gradient & diagonal specular bands
   const visorGrad = ctx.createLinearGradient(vx, vy, vx + vw, vy + vh);
-  visorGrad.addColorStop(0, "#4B1E80");
-  visorGrad.addColorStop(1, "#230B40");
+  visorGrad.addColorStop(0, "#232227");
+  visorGrad.addColorStop(1, "#0B0B0D");
   ctx.fillStyle = visorGrad;
   ctx.fillRect(vx, vy, vw, vh);
 
-  ctx.fillStyle = "rgba(216, 168, 255, 0.34)";
+  ctx.fillStyle = "rgba(214, 184, 141, 0.28)";
   ctx.beginPath();
   ctx.moveTo(vx + vw * 0.14, vy - 10);
   ctx.lineTo(vx + vw * 0.34, vy - 10);
@@ -297,7 +277,7 @@ function drawCelProbe(
   ctx.closePath();
   ctx.fill();
 
-  ctx.fillStyle = "rgba(216, 168, 255, 0.18)";
+  ctx.fillStyle = "rgba(237, 234, 226, 0.14)";
   ctx.beginPath();
   ctx.moveTo(vx + vw * 0.42, vy - 10);
   ctx.lineTo(vx + vw * 0.5, vy - 10);
@@ -307,10 +287,9 @@ function drawCelProbe(
   ctx.fill();
   ctx.restore();
 
-  // Visor dark ink rim
   ctx.beginPath();
   ctx.roundRect(vx, vy, vw, vh, r * 0.18);
-  ctx.strokeStyle = "#160923";
+  ctx.strokeStyle = "#08080A";
   ctx.lineWidth = 2;
   ctx.stroke();
 
@@ -359,7 +338,7 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
 
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Luminous Cyera royal-purple radial nebula gradient
+      // 1. Nocturne Atelier deep obsidian & warm champagne atmospheric glow
       const orbAnchorX =
         width * (width < 640 ? 0.56 : 0.62) -
         tiltX * 16 -
@@ -377,10 +356,10 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         orbAnchorY,
         Math.max(width, height) * 0.85
       );
-      bgGrad.addColorStop(0, "#7C34BA");
-      bgGrad.addColorStop(0.28, "#5A218E");
-      bgGrad.addColorStop(0.6, "#37105E");
-      bgGrad.addColorStop(1, "#1D0736");
+      bgGrad.addColorStop(0, "#242126");
+      bgGrad.addColorStop(0.3, "#19181D");
+      bgGrad.addColorStop(0.65, "#111114");
+      bgGrad.addColorStop(1, "#0A0A0C");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, width, height);
 
@@ -397,21 +376,21 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         ctx.beginPath();
         ctx.arc(0, 0, probeRadius * (mult + scrollP * 0.45), 0, Math.PI * 2);
         if (idx === 0) {
-          ctx.strokeStyle = `rgba(185, 255, 130, ${0.22 + scrollP * 0.45})`;
+          ctx.strokeStyle = `rgba(214, 184, 141, ${0.28 + scrollP * 0.38})`;
           ctx.lineWidth = 1.2;
         } else if (idx === 1) {
           ctx.setLineDash([4, 9]);
-          ctx.strokeStyle = `rgba(216, 168, 255, ${0.26 + scrollP * 0.3})`;
+          ctx.strokeStyle = `rgba(237, 234, 226, ${0.18 + scrollP * 0.25})`;
           ctx.lineWidth = 1;
         } else {
-          ctx.strokeStyle = "rgba(251, 251, 251, 0.12)";
+          ctx.strokeStyle = "rgba(163, 184, 204, 0.1)";
           ctx.lineWidth = 0.85;
         }
         ctx.stroke();
         ctx.restore();
       });
 
-      // 3. Cel-shaded lilac spherical probe
+      // 3. Cel-shaded obsidian & titanium probe
       drawCelProbe(
         ctx,
         orbAnchorX,
@@ -422,7 +401,7 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         time
       );
 
-      // 4. Sweeping purple planetary horizon arc rising from bottom-left
+      // 4. Sweeping carbon planetary horizon arc rising from bottom-left
       const arcCenterX = width * 0.14 + tiltX * 14;
       const arcCenterY = height * 1.48 + scrollP * 60;
       const arcRadius = Math.max(width, height) * 0.78;
@@ -435,20 +414,20 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
       ctx.closePath();
 
       const planetGrad = ctx.createLinearGradient(0, height * 0.68, width * 0.55, height);
-      planetGrad.addColorStop(0, "#7D36BD");
-      planetGrad.addColorStop(0.28, "#561D8B");
-      planetGrad.addColorStop(1, "#280B48");
+      planetGrad.addColorStop(0, "#27252B");
+      planetGrad.addColorStop(0.28, "#18171B");
+      planetGrad.addColorStop(1, "#0C0C0F");
       ctx.fillStyle = planetGrad;
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(arcCenterX, arcCenterY, arcRadius, Math.PI * 1.12, Math.PI * 1.92);
-      ctx.strokeStyle = "#160923";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(214, 184, 141, 0.35)";
+      ctx.lineWidth = 1.75;
       ctx.stroke();
       ctx.restore();
 
-      // 5. Corner cel-shaded dark-plum asteroids framing composition
+      // 5. Corner cel-shaded carbon asteroids framing composition
       const scaleFactor = Math.min(width, height) / 800;
       drawCelAsteroid(
         ctx,
@@ -456,8 +435,8 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         height * 0.34 - tiltY * 14,
         85 * scaleFactor,
         0.3 + Math.sin(time * 0.4) * 0.04,
-        "#481A78",
-        "#7832B8"
+        "#18181C",
+        "#2B2A30"
       );
       drawCelAsteroid(
         ctx,
@@ -465,8 +444,8 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         height * 0.08 - tiltY * 8,
         52 * scaleFactor,
         -0.4 + Math.cos(time * 0.5) * 0.05,
-        "#250B42",
-        "#41166E"
+        "#121215",
+        "#222126"
       );
       drawCelAsteroid(
         ctx,
@@ -474,8 +453,8 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         height * 0.14 - tiltY * 12,
         68 * scaleFactor,
         0.8,
-        "#210A3B",
-        "#3A1363"
+        "#121215",
+        "#201F24"
       );
       drawCelAsteroid(
         ctx,
@@ -483,12 +462,12 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         height * 0.88 - tiltY * 16,
         105 * scaleFactor,
         -0.25,
-        "#4A1B7A",
-        "#6D2BA6"
+        "#1A191E",
+        "#2D2B33"
       );
 
-      // 6. Signature glowing mint-lime faceted crystal in bottom-left foreground
-      drawMintCrystal(
+      // 6. Champagne-gold faceted crystal in bottom-left foreground
+      drawChampagneCrystal(
         ctx,
         width * (width < 640 ? 0.16 : 0.15) - tiltX * 24,
         height * (width < 640 ? 0.84 : 0.82) - tiltY * 18 + Math.sin(time * 1.1) * 5,
@@ -496,7 +475,7 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         time * 0.18
       );
 
-      // 7. Floating low-poly lavender, orchid & mint shards
+      // 7. Floating low-poly champagne, mist & alabaster shards
       shards.forEach((s) => {
         const floatY = Math.sin(time * s.driftSpeed + s.phase) * 14;
         const floatX = Math.cos(time * s.driftSpeed * 0.7 + s.phase) * 10;
@@ -524,15 +503,15 @@ export function HeroCanvas({ scrollProgressRef }: HeroCanvasProps) {
         ctx.lineTo(-r * 0.72, 0);
         ctx.closePath();
 
-        if (s.tone === "mint") {
-          ctx.fillStyle = "#B9FF82";
-          ctx.strokeStyle = "#160923";
-        } else if (s.tone === "orchid") {
-          ctx.fillStyle = "#EE84F5";
-          ctx.strokeStyle = "#160923";
+        if (s.tone === "champagne") {
+          ctx.fillStyle = "#D6B88D";
+          ctx.strokeStyle = "#08080A";
+        } else if (s.tone === "mist") {
+          ctx.fillStyle = "#A3B8CC";
+          ctx.strokeStyle = "#08080A";
         } else {
-          ctx.fillStyle = "#D6AEF9";
-          ctx.strokeStyle = "#160923";
+          ctx.fillStyle = "#EDEAE2";
+          ctx.strokeStyle = "#08080A";
         }
         ctx.fill();
         ctx.lineWidth = 1.1;

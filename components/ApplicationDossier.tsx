@@ -289,26 +289,26 @@ export function ApplicationDossier() {
   };
 
   const inputBaseClass =
-    "w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923]/85 px-3.5 py-3 text-base text-[#FBFBFB] placeholder:text-[#D4BCE8]/50 transition-colors focus:border-[#B9FF82] focus:bg-[#160923] focus:outline-none";
+    "w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C]/85 px-3.5 py-3 text-base text-[#EDEAE2] placeholder:text-[#8E8B82]/60 transition-colors focus:border-[#D6B88D] focus:bg-[#0A0A0C] focus:outline-none";
 
   return (
     <section
       ref={sectionRef}
       id="apply"
-      className="relative z-20 scroll-mt-20 border-t border-[#F6E8FF]/[0.12] bg-[#250B44] py-24 sm:py-32"
+      className="relative z-20 scroll-mt-20 border-t border-[#EDEAE2]/[0.09] bg-[#0D0D10] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="apply-reveal mb-12 flex flex-col justify-between gap-4 border-b border-[#F6E8FF]/[0.12] pb-8 sm:flex-row sm:items-end">
+        <div className="apply-reveal mb-12 flex flex-col justify-between gap-4 border-b border-[#EDEAE2]/[0.09] pb-8 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#B9FF82]">
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#D6B88D]">
               Apply Now
             </p>
-            <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#FBFBFB] sm:text-4xl">
+            <h2 className="text-3xl font-bold tracking-[-0.03em] text-[#EDEAE2] sm:text-4xl">
               Send us your application.
             </h2>
           </div>
 
-          <p className="max-w-xs text-sm text-[#D4BCE8]">
+          <p className="max-w-xs text-sm text-[#8E8B82]">
             Progress saves automatically on this device so you never lose your
             answers.
           </p>
@@ -316,8 +316,8 @@ export function ApplicationDossier() {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left: Production 2-Step Form (Identity -> Pitch) */}
-          <div className="apply-reveal overflow-hidden rounded-2xl border border-[#F6E8FF]/[0.14] bg-[#280E49]/95 lg:col-span-8">
-            <div className="grid grid-cols-2 border-b border-[#F6E8FF]/[0.12]">
+          <div className="apply-reveal overflow-hidden rounded-2xl border border-[#EDEAE2]/[0.12] bg-[#121215] lg:col-span-8">
+            <div className="grid grid-cols-2 border-b border-[#EDEAE2]/[0.09]">
               {STEP_TABS.map((tab) => {
                 const isActive = currentStep === tab.step && !receipt;
                 const isCompleted =
@@ -329,24 +329,24 @@ export function ApplicationDossier() {
                     type="button"
                     disabled={Boolean(receipt)}
                     onClick={() => handleJumpStep(tab.step)}
-                    className={`flex cursor-pointer items-center justify-between border-r border-[#F6E8FF]/[0.12] px-5 py-4 text-left transition-colors last:border-r-0 ${
+                    className={`flex cursor-pointer items-center justify-between border-r border-[#EDEAE2]/[0.09] px-5 py-4 text-left transition-colors last:border-r-0 ${
                       isActive
-                        ? "bg-[#361460]"
-                        : "bg-[#280E49] hover:bg-[#361460]/60"
+                        ? "bg-[#18181C]"
+                        : "bg-[#121215] hover:bg-[#18181C]/70"
                     } disabled:cursor-default`}
                   >
                     <span
                       className={`text-sm font-semibold ${
                         isActive || isCompleted
-                          ? "text-[#FBFBFB]"
-                          : "text-[#D4BCE8]"
+                          ? "text-[#EDEAE2]"
+                          : "text-[#8E8B82]"
                       }`}
                     >
                       {tab.label}
                     </span>
                     {isCompleted && (
                       <Check
-                        className="h-4 w-4 shrink-0 text-[#B9FF82]"
+                        className="h-4 w-4 shrink-0 text-[#D6B88D]"
                         aria-hidden="true"
                       />
                     )}
@@ -357,27 +357,27 @@ export function ApplicationDossier() {
 
             {receipt ? (
               <div className="space-y-6 p-6 sm:p-9">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#B9FF82]/15 px-3.5 py-1.5 font-mono text-xs text-[#B9FF82]">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#D6B88D]/15 px-3.5 py-1.5 font-mono text-xs text-[#D6B88D]">
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Application Receipt</span>
                 </div>
 
                 <div>
-                  <h3 className="text-2xl font-bold tracking-tight text-[#FBFBFB] sm:text-3xl">
+                  <h3 className="text-2xl font-bold tracking-tight text-[#EDEAE2] sm:text-3xl">
                     You&apos;re in the queue, {receipt.fullName}.
                   </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[#D4BCE8]">
+                  <p className="mt-2 text-sm leading-relaxed text-[#8E8B82]">
                     Your application has been saved. Keep your Application ID
                     handy for task round updates and interviews.
                   </p>
                 </div>
 
-                <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#B9FF82]/35 bg-[#160923] p-5 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 rounded-xl border border-[#D6B88D]/35 bg-[#0A0A0C] p-5 sm:flex-row sm:items-center">
                   <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D4BCE8]">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8B82]">
                       Application ID
                     </span>
-                    <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#B9FF82] sm:text-2xl">
+                    <p className="mt-1 font-mono text-xl font-bold tracking-wider text-[#D6B88D] sm:text-2xl">
                       {receipt.applicationId}
                     </p>
                   </div>
@@ -385,7 +385,7 @@ export function ApplicationDossier() {
                   <button
                     type="button"
                     onClick={handleCopyReceiptId}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#FBFBFB] px-4 py-2.5 font-mono text-xs font-medium text-[#160923] transition-all duration-300 hover:scale-[1.05] hover:bg-[#B9FF82]"
+                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#EDEAE2] px-4 py-2.5 font-mono text-xs font-medium text-[#0A0A0C] transition-all duration-300 hover:scale-[1.05] hover:bg-[#D6B88D]"
                   >
                     {copiedId ? (
                       <>
@@ -404,7 +404,7 @@ export function ApplicationDossier() {
                 <button
                   type="button"
                   onClick={handleStartAnother}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#F6E8FF]/20 px-4 py-2.5 font-mono text-xs text-[#D4BCE8] transition-all duration-300 hover:scale-[1.04] hover:border-[#C98BF2] hover:text-[#FBFBFB]"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#EDEAE2]/20 px-4 py-2.5 font-mono text-xs text-[#8E8B82] transition-all duration-300 hover:scale-[1.04] hover:border-[#D6B88D] hover:text-[#EDEAE2]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Submit Another Response</span>
@@ -431,7 +431,7 @@ export function ApplicationDossier() {
                 {apiError && (
                   <div
                     role="alert"
-                    className="mb-6 flex items-start gap-3 rounded-xl border border-[#FF8FB1]/45 bg-[#160923] p-4 text-sm text-[#FF9EC0]"
+                    className="mb-6 flex items-start gap-3 rounded-xl border border-[#E58A7B]/45 bg-[#0A0A0C] p-4 text-sm text-[#F2A699]"
                   >
                     <AlertCircle
                       className="mt-0.5 h-4 w-4 shrink-0"
@@ -448,7 +448,7 @@ export function ApplicationDossier() {
                       <div className="sm:col-span-2">
                         <label
                           htmlFor="fullName"
-                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
                         >
                           Full Name *
                         </label>
@@ -461,7 +461,7 @@ export function ApplicationDossier() {
                           className={inputBaseClass}
                         />
                         {errors.fullName && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.fullName.message}
                           </p>
                         )}
@@ -470,7 +470,7 @@ export function ApplicationDossier() {
                       <div>
                         <label
                           htmlFor="email"
-                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
                         >
                           College Email *
                         </label>
@@ -483,7 +483,7 @@ export function ApplicationDossier() {
                           className={inputBaseClass}
                         />
                         {errors.email && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.email.message}
                           </p>
                         )}
@@ -492,7 +492,7 @@ export function ApplicationDossier() {
                       <div>
                         <label
                           htmlFor="phone"
-                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
                         >
                           WhatsApp Phone (10-digit Indian mobile) *
                         </label>
@@ -505,7 +505,7 @@ export function ApplicationDossier() {
                           className={inputBaseClass}
                         />
                         {errors.phone && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.phone.message}
                           </p>
                         )}
@@ -514,7 +514,7 @@ export function ApplicationDossier() {
                       <div>
                         <label
                           htmlFor="branch"
-                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
                         >
                           Branch / Department *
                         </label>
@@ -531,7 +531,7 @@ export function ApplicationDossier() {
                           ))}
                         </select>
                         {errors.branch && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.branch.message}
                           </p>
                         )}
@@ -540,7 +540,7 @@ export function ApplicationDossier() {
                       <div>
                         <label
                           htmlFor="rollNumber"
-                          className="mb-2 block text-xs font-medium text-[#D4BCE8]"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
                         >
                           Roll Number / PRN *
                         </label>
@@ -552,14 +552,14 @@ export function ApplicationDossier() {
                           className={inputBaseClass}
                         />
                         {errors.rollNumber && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.rollNumber.message}
                           </p>
                         )}
                       </div>
 
                       <div className="sm:col-span-2">
-                        <span className="mb-2 block text-xs font-medium text-[#D4BCE8]">
+                        <span className="mb-2 block text-xs font-medium text-[#8E8B82]">
                           Academic Year *
                         </span>
                         <div className="grid grid-cols-4 gap-2">
@@ -577,8 +577,8 @@ export function ApplicationDossier() {
                                 aria-pressed={selected}
                                 className={`cursor-pointer rounded-lg border py-2.5 font-mono text-sm font-medium transition-all duration-200 hover:scale-[1.03] ${
                                   selected
-                                    ? "border-[#B9FF82] bg-[#B9FF82] text-[#160923]"
-                                    : "border-[#F6E8FF]/18 bg-[#160923]/75 text-[#FBFBFB] hover:border-[#C98BF2]"
+                                    ? "border-[#D6B88D] bg-[#D6B88D] text-[#0A0A0C]"
+                                    : "border-[#EDEAE2]/15 bg-[#0A0A0C]/75 text-[#EDEAE2] hover:border-[#D6B88D]/60"
                                 }`}
                               >
                                 {yr}
@@ -587,7 +587,7 @@ export function ApplicationDossier() {
                           })}
                         </div>
                         {errors.year && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.year.message}
                           </p>
                         )}
@@ -602,17 +602,17 @@ export function ApplicationDossier() {
                         <div className="mb-2 flex items-center justify-between">
                           <label
                             htmlFor="whyJoin"
-                            className="text-xs font-medium text-[#D4BCE8]"
+                            className="text-xs font-medium text-[#8E8B82]"
                           >
                             Why do you want to join GenXCode? *
                           </label>
                           <span
                             className={`font-mono text-[11px] ${
                               whyLength > 1500
-                                ? "text-[#FF8FB1]"
+                                ? "text-[#E58A7B]"
                                 : whyLength >= 30
-                                  ? "text-[#B9FF82]"
-                                  : "text-[#D4BCE8]"
+                                  ? "text-[#D6B88D]"
+                                  : "text-[#8E8B82]"
                             }`}
                           >
                             {whyLength} / 1500
@@ -627,7 +627,7 @@ export function ApplicationDossier() {
                           className={`${inputBaseClass} resize-y`}
                         />
                         {errors.whyJoin && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.whyJoin.message}
                           </p>
                         )}
@@ -637,7 +637,7 @@ export function ApplicationDossier() {
                         <div className="mb-2 flex items-center justify-between">
                           <label
                             htmlFor="projectHighlight"
-                            className="text-xs font-medium text-[#D4BCE8]"
+                            className="text-xs font-medium text-[#8E8B82]"
                           >
                             Tell us about something you&apos;ve built or solved
                             (Optional)
@@ -645,10 +645,10 @@ export function ApplicationDossier() {
                           <span
                             className={`font-mono text-[11px] ${
                               highlightLength > 1500
-                                ? "text-[#FF8FB1]"
+                                ? "text-[#E58A7B]"
                                 : highlightLength > 0
-                                  ? "text-[#B9FF82]"
-                                  : "text-[#D4BCE8]"
+                                  ? "text-[#D6B88D]"
+                                  : "text-[#8E8B82]"
                             }`}
                           >
                             {highlightLength} / 1500
@@ -663,7 +663,7 @@ export function ApplicationDossier() {
                           className={`${inputBaseClass} resize-y`}
                         />
                         {errors.projectHighlight && (
-                          <p className="mt-1.5 text-xs text-[#FF8FB1]">
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
                             {errors.projectHighlight.message}
                           </p>
                         )}
@@ -673,18 +673,18 @@ export function ApplicationDossier() {
                 </div>
 
                 {/* Form Step Navigation */}
-                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#F6E8FF]/[0.12] pt-6">
+                <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#EDEAE2]/[0.09] pt-6">
                   {currentStep > 1 ? (
                     <button
                       type="button"
                       onClick={() => setCurrentStep(1)}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#F6E8FF]/20 px-4 py-2.5 text-xs font-medium text-[#FBFBFB] transition-all duration-300 hover:scale-[1.05] hover:border-[#C98BF2]"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] border border-[#EDEAE2]/20 px-4 py-2.5 text-xs font-medium text-[#EDEAE2] transition-all duration-300 hover:scale-[1.05] hover:border-[#D6B88D]"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Back</span>
                     </button>
                   ) : (
-                    <span className="font-mono text-[11px] text-[#D4BCE8]/80">
+                    <span className="font-mono text-[11px] text-[#8E8B82]/85">
                       Draft auto-saved locally
                     </span>
                   )}
@@ -693,10 +693,10 @@ export function ApplicationDossier() {
                     <button
                       type="button"
                       onClick={handleNextStep}
-                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] bg-[#160923] p-1.5 pl-5 text-sm font-medium text-[#FBFBFB] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#FBFBFB] hover:text-[#160923] active:scale-[0.98]"
+                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] border border-[#EDEAE2]/15 bg-[#0A0A0C] p-1.5 pl-5 text-sm font-medium text-[#EDEAE2] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#EDEAE2] hover:text-[#0A0A0C] active:scale-[0.98]"
                     >
                       <span>Continue to Pitch</span>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#FBFBFB] text-[#160923] transition-colors duration-300 group-hover:bg-[#160923] group-hover:text-[#FBFBFB]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#D6B88D] text-[#0A0A0C] transition-colors duration-300 group-hover:bg-[#0A0A0C] group-hover:text-[#D6B88D]">
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </button>
@@ -704,14 +704,14 @@ export function ApplicationDossier() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] bg-[#160923] p-1.5 pl-5 text-sm font-medium text-[#FBFBFB] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#FBFBFB] hover:text-[#160923] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                      className="group inline-flex cursor-pointer items-center gap-4 rounded-[14px] border border-[#EDEAE2]/15 bg-[#0A0A0C] p-1.5 pl-5 text-sm font-medium text-[#EDEAE2] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.06] hover:bg-[#EDEAE2] hover:text-[#0A0A0C] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <span>
                         {isSubmitting
                           ? "Submitting Application..."
                           : "Submit Application"}
                       </span>
-                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#B9FF82] text-[#160923] transition-colors duration-300 group-hover:bg-[#160923] group-hover:text-[#B9FF82]">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-[9px] bg-[#D6B88D] text-[#0A0A0C] transition-colors duration-300 group-hover:bg-[#0A0A0C] group-hover:text-[#D6B88D]">
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </span>
                     </button>
@@ -723,43 +723,43 @@ export function ApplicationDossier() {
 
           {/* Right: Live Application Summary */}
           <aside className="apply-reveal lg:sticky lg:top-24 lg:col-span-4">
-            <div className="rounded-2xl border border-[#F6E8FF]/[0.14] bg-[#160923]/90 p-6">
-              <div className="flex items-center justify-between border-b border-[#F6E8FF]/[0.1] pb-4">
-                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#B9FF82]">
+            <div className="rounded-2xl border border-[#EDEAE2]/[0.12] bg-[#0A0A0C]/90 p-6">
+              <div className="flex items-center justify-between border-b border-[#EDEAE2]/[0.09] pb-4">
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#D6B88D]">
                   Summary
                 </span>
-                <span className="rounded-full border border-[#F6E8FF]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#D4BCE8]">
+                <span className="rounded-full border border-[#EDEAE2]/15 px-2.5 py-0.5 font-mono text-[10px] text-[#8E8B82]">
                   {receipt ? "Submitted" : "Draft"}
                 </span>
               </div>
 
               <div className="mt-5 space-y-5">
                 <div>
-                  <span className="text-xs text-[#D4BCE8]">Applicant</span>
-                  <p className="mt-1 truncate text-xl font-bold text-[#FBFBFB]">
+                  <span className="text-xs text-[#8E8B82]">Applicant</span>
+                  <p className="mt-1 truncate text-xl font-bold text-[#EDEAE2]">
                     {watched.fullName?.trim()
                       ? watched.fullName.trim()
                       : "Your Name"}
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4 border-y border-[#F6E8FF]/[0.1] py-4 text-sm">
+                <div className="grid grid-cols-2 gap-4 border-y border-[#EDEAE2]/[0.09] py-4 text-sm">
                   <div>
-                    <span className="block text-xs text-[#D4BCE8]">
+                    <span className="block text-xs text-[#8E8B82]">
                       Branch / Year
                     </span>
-                    <span className="mt-1 block truncate font-medium text-[#FBFBFB]">
+                    <span className="mt-1 block truncate font-medium text-[#EDEAE2]">
                       {watched.branch || "—"} ·{" "}
-                      <span className="text-[#B9FF82]">
+                      <span className="text-[#D6B88D]">
                         {watched.year ?? "SY"}
                       </span>
                     </span>
                   </div>
                   <div>
-                    <span className="block text-xs text-[#D4BCE8]">
+                    <span className="block text-xs text-[#8E8B82]">
                       Roll / PRN
                     </span>
-                    <span className="mt-1 block truncate font-mono text-sm text-[#FBFBFB]">
+                    <span className="mt-1 block truncate font-mono text-sm text-[#EDEAE2]">
                       {watched.rollNumber?.trim()
                         ? watched.rollNumber.trim().toUpperCase()
                         : "—"}
@@ -768,8 +768,8 @@ export function ApplicationDossier() {
                 </div>
 
                 <div>
-                  <span className="text-xs text-[#D4BCE8]">College Email</span>
-                  <p className="mt-1 truncate text-sm text-[#FBFBFB]">
+                  <span className="text-xs text-[#8E8B82]">College Email</span>
+                  <p className="mt-1 truncate text-sm text-[#EDEAE2]">
                     {watched.email?.trim() ? watched.email.trim() : "—"}
                   </p>
                 </div>

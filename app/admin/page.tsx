@@ -17,7 +17,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#1B0832] font-mono text-xs uppercase tracking-[0.2em] text-[#D4BCE8]">
+        <div className="flex min-h-screen items-center justify-center bg-[#0A0A0C] font-mono text-xs uppercase tracking-[0.2em] text-[#8E8B82]">
           Verifying session...
         </div>
       }

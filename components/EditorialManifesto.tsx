@@ -128,20 +128,20 @@ export function EditorialManifesto() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-20 overflow-hidden border-t border-[#F6E8FF]/[0.12] bg-[#1B0832] py-24 sm:py-36"
+      className="relative z-20 overflow-hidden border-t border-[#EDEAE2]/[0.09] bg-[#0A0A0C] py-24 sm:py-36"
     >
       {/* Subtle radial-faded architectural grid backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(246,232,255,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(246,232,255,0.055)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_78%_68%_at_50%_45%,#000_30%,transparent_100%)]"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(237,234,226,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(237,234,226,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_78%_68%_at_50%_45%,#000_30%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(124,52,186,0.22),transparent)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(214,184,141,0.1),transparent)]"
       />
 
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <p className="mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#B9FF82]">
+        <p className="mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#D6B88D]">
           About GenXCode
         </p>
 
@@ -151,49 +151,49 @@ export function EditorialManifesto() {
               key={line.id}
               className="manifesto-line-wrap relative pb-[0.1em] text-[clamp(1.45rem,3.1vw,2.6rem)] font-semibold leading-[1.24] tracking-[-0.025em]"
             >
-              <p aria-hidden="true" className="select-none text-[#F6E8FF]/[0.16]">
+              <p aria-hidden="true" className="select-none text-[#EDEAE2]/[0.15]">
                 {line.lead}
                 <span>{line.highlight}</span>
               </p>
 
-              <p className="manifesto-sweep absolute inset-0 text-[#FBFBFB]">
+              <p className="manifesto-sweep absolute inset-0 text-[#EDEAE2]">
                 {line.lead}
-                <span className="text-[#D8A8FF]">{line.highlight}</span>
+                <span className="text-[#D6B88D]">{line.highlight}</span>
               </p>
             </div>
           ))}
         </div>
 
         <div className="mt-16">
-          <div className="h-px w-full overflow-hidden bg-[#F6E8FF]/[0.1]">
+          <div className="h-px w-full overflow-hidden bg-[#EDEAE2]/[0.09]">
             <div
               ref={hairlineRef}
-              className="h-full w-full origin-left bg-[#C98BF2]"
+              className="h-full w-full origin-left bg-[#D6B88D]"
             />
           </div>
 
           <div className="grid grid-cols-1 gap-8 pt-8 sm:grid-cols-3">
             <div className="manifesto-stat">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
                 Who can apply
               </p>
-              <p className="mt-2 text-lg font-semibold text-[#FBFBFB]">
+              <p className="mt-2 text-lg font-semibold text-[#EDEAE2]">
                 FY, SY, TY &amp; Final Year
               </p>
             </div>
             <div className="manifesto-stat">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
                 How we work
               </p>
-              <p className="mt-2 text-lg font-semibold text-[#FBFBFB]">
+              <p className="mt-2 text-lg font-semibold text-[#EDEAE2]">
                 Weekly build sprints
               </p>
             </div>
             <div className="manifesto-stat">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
                 What we value
               </p>
-              <p className="mt-2 text-lg font-semibold text-[#B9FF82]">
+              <p className="mt-2 text-lg font-semibold text-[#D6B88D]">
                 Curiosity &amp; follow-through
               </p>
             </div>

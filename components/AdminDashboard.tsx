@@ -67,10 +67,10 @@ const STATUS_OPTIONS: { value: ApplicantStatus; label: string }[] = [
 ];
 
 const STATUS_BADGE_CLASS: Record<ApplicantStatus, string> = {
-  new: "border-[#C98BF2]/40 bg-[#C98BF2]/15 text-[#E6CFFF]",
-  under_review: "border-[#F6E8FF]/25 bg-[#361460] text-[#FBFBFB]",
-  shortlisted: "border-[#B9FF82]/50 bg-[#B9FF82]/15 text-[#B9FF82]",
-  rejected: "border-[#FF8FB1]/40 bg-[#FF8FB1]/10 text-[#FF9EC0]",
+  new: "border-[#D6B88D]/40 bg-[#D6B88D]/15 text-[#D6B88D]",
+  under_review: "border-[#EDEAE2]/25 bg-[#18181C] text-[#EDEAE2]",
+  shortlisted: "border-[#A9C9A4]/50 bg-[#A9C9A4]/15 text-[#A9C9A4]",
+  rejected: "border-[#E58A7B]/40 bg-[#E58A7B]/10 text-[#F2A699]",
 };
 
 function getSafeExternalUrl(raw?: string): string | null {
@@ -362,9 +362,9 @@ export function AdminDashboard() {
   }, [metrics.byYear]);
 
   return (
-    <div className="min-h-screen bg-[#1B0832] text-[#FBFBFB]">
+    <div className="min-h-screen bg-[#0A0A0C] text-[#EDEAE2]">
       {/* Admin Top Header */}
-      <header className="sticky top-0 z-40 border-b border-[#F6E8FF]/[0.1] bg-[#220A3D]/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#EDEAE2]/[0.09] bg-[#0A0A0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <Image
@@ -375,10 +375,10 @@ export function AdminDashboard() {
               className="h-7 w-7 object-contain"
               priority
             />
-            <span className="text-sm font-semibold text-[#FBFBFB]">
+            <span className="text-base font-semibold text-[#EDEAE2]">
               GenXCode Admin
             </span>
-            <span className="hidden rounded-full border border-[#B9FF82]/35 bg-[#B9FF82]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#B9FF82] sm:inline-block">
+            <span className="hidden rounded-full border border-[#D6B88D]/35 bg-[#D6B88D]/10 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#D6B88D] sm:inline-block">
               Cohort 2026
             </span>
           </div>
@@ -386,7 +386,7 @@ export function AdminDashboard() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#F6E8FF]/18 px-3 py-2 font-mono text-xs text-[#D4BCE8] transition-colors hover:border-[#C98BF2] hover:text-[#FBFBFB]"
+              className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#EDEAE2]/15 px-3 py-2 font-mono text-xs text-[#8E8B82] transition-colors hover:border-[#D6B88D] hover:text-[#EDEAE2]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Public Site</span>
@@ -396,7 +396,7 @@ export function AdminDashboard() {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] bg-[#160923] px-3.5 py-2 font-mono text-xs text-[#FBFBFB] transition-all duration-200 hover:bg-[#FBFBFB] hover:text-[#160923] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[8px] border border-[#EDEAE2]/15 bg-[#121215] px-3.5 py-2 font-mono text-xs text-[#EDEAE2] transition-all duration-200 hover:bg-[#EDEAE2] hover:text-[#0A0A0C] disabled:opacity-60"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{loggingOut ? "Signing out..." : "Sign Out"}</span>
@@ -408,31 +408,31 @@ export function AdminDashboard() {
       <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
         {/* Top Metrics Strip */}
         <section aria-label="Applicant metrics" className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[#F6E8FF]/[0.12] bg-[#280E49]/90 p-5 lg:col-span-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#B9FF82]">
+          <div className="rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215] p-5 lg:col-span-3">
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#D6B88D]">
               Total Applicants
             </p>
-            <p className="mt-2 text-4xl font-bold tracking-tight text-[#FBFBFB]">
+            <p className="mt-2 text-4xl font-bold tracking-tight text-[#EDEAE2]">
               {metrics.total}
             </p>
-            <p className="mt-2 font-mono text-xs text-[#D4BCE8]">
+            <p className="mt-2 font-mono text-xs text-[#8E8B82]">
               Shortlisted: {metrics.byStatus.shortlisted ?? 0} · New:{" "}
               {metrics.byStatus.new ?? 0}
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[#F6E8FF]/[0.12] bg-[#280E49]/90 p-5 lg:col-span-5">
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+          <div className="rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215] p-5 lg:col-span-5">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
               By Domain
             </p>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {domainMetricsList.map(([domain, count]) => (
                 <div
                   key={domain}
-                  className="rounded-lg border border-[#F6E8FF]/[0.09] bg-[#160923]/70 px-3 py-2"
+                  className="rounded-lg border border-[#EDEAE2]/[0.08] bg-[#0A0A0C]/75 px-3 py-2"
                 >
-                  <p className="truncate text-[11px] text-[#D4BCE8]">{domain}</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-[#FBFBFB]">
+                  <p className="truncate text-[11px] text-[#8E8B82]">{domain}</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-[#EDEAE2]">
                     {count}
                   </p>
                 </div>
@@ -440,18 +440,18 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#F6E8FF]/[0.12] bg-[#280E49]/90 p-5 lg:col-span-4">
-            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#D4BCE8]">
+          <div className="rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215] p-5 lg:col-span-4">
+            <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
               By Academic Year
             </p>
             <div className="grid grid-cols-4 gap-2">
               {yearMetricsList.map(([yr, count]) => (
                 <div
                   key={yr}
-                  className="rounded-lg border border-[#F6E8FF]/[0.09] bg-[#160923]/70 px-2.5 py-2 text-center"
+                  className="rounded-lg border border-[#EDEAE2]/[0.08] bg-[#0A0A0C]/75 px-2.5 py-2 text-center"
                 >
-                  <p className="font-mono text-[11px] text-[#C98BF2]">{yr}</p>
-                  <p className="mt-0.5 font-mono text-sm font-bold text-[#FBFBFB]">
+                  <p className="font-mono text-[11px] text-[#D6B88D]">{yr}</p>
+                  <p className="mt-0.5 font-mono text-sm font-bold text-[#EDEAE2]">
                     {count}
                   </p>
                 </div>
@@ -461,11 +461,11 @@ export function AdminDashboard() {
         </section>
 
         {/* Filter & Search Bar */}
-        <section className="rounded-2xl border border-[#F6E8FF]/[0.12] bg-[#280E49]/90 p-4 sm:p-5">
+        <section className="rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215] p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:items-center">
             <div className="relative md:col-span-4">
               <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#D4BCE8]/70"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8B82]"
                 aria-hidden="true"
               />
               <input
@@ -474,7 +474,7 @@ export function AdminDashboard() {
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search name, email, roll, ID..."
                 aria-label="Search applicants"
-                className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] py-2.5 pl-10 pr-3.5 text-base text-[#FBFBFB] placeholder:text-[#D4BCE8]/50 focus:border-[#B9FF82] focus:outline-none"
+                className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] py-2.5 pl-10 pr-3.5 text-base text-[#EDEAE2] placeholder:text-[#8E8B82]/55 focus:border-[#D6B88D] focus:outline-none"
               />
             </div>
 
@@ -483,7 +483,7 @@ export function AdminDashboard() {
                 value={domainFilter}
                 onChange={(e) => setDomainFilter(e.target.value)}
                 aria-label="Filter by Primary Domain"
-                className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] px-3 py-2.5 text-base text-[#FBFBFB] focus:border-[#B9FF82] focus:outline-none"
+                className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] px-3 py-2.5 text-base text-[#EDEAE2] focus:border-[#D6B88D] focus:outline-none"
               >
                 <option value="">All Domains</option>
                 <option value="General">General</option>
@@ -500,7 +500,7 @@ export function AdminDashboard() {
                 value={yearFilter}
                 onChange={(e) => setYearFilter(e.target.value)}
                 aria-label="Filter by Year"
-                className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] px-3 py-2.5 text-base text-[#FBFBFB] focus:border-[#B9FF82] focus:outline-none"
+                className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] px-3 py-2.5 text-base text-[#EDEAE2] focus:border-[#D6B88D] focus:outline-none"
               >
                 <option value="">All Years</option>
                 {ALL_ACCEPTED_YEARS.map((yr) => (
@@ -516,7 +516,7 @@ export function AdminDashboard() {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by Status"
-                className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] px-3 py-2.5 text-base text-[#FBFBFB] focus:border-[#B9FF82] focus:outline-none"
+                className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] px-3 py-2.5 text-base text-[#EDEAE2] focus:border-[#D6B88D] focus:outline-none"
               >
                 <option value="">All Statuses</option>
                 {STATUS_OPTIONS.map((opt) => (
@@ -533,7 +533,7 @@ export function AdminDashboard() {
                 onClick={triggerRefresh}
                 disabled={loading}
                 aria-label="Refresh applicants"
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#F6E8FF]/18 bg-[#160923] p-2.5 text-[#FBFBFB] transition-colors hover:border-[#B9FF82] hover:text-[#B9FF82] disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] p-2.5 text-[#EDEAE2] transition-colors hover:border-[#D6B88D] hover:text-[#D6B88D] disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -545,7 +545,7 @@ export function AdminDashboard() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={applicants.length === 0}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#B9FF82] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#160923] transition-all duration-200 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#D6B88D] px-3.5 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-200 hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>CSV</span>
@@ -557,7 +557,7 @@ export function AdminDashboard() {
         {error && (
           <div
             role="alert"
-            className="flex items-center gap-2.5 rounded-xl border border-[#FF8FB1]/45 bg-[#160923] p-4 text-sm text-[#FF9EC0]"
+            className="flex items-center gap-2.5 rounded-xl border border-[#E58A7B]/45 bg-[#121215] p-4 text-sm text-[#F2A699]"
           >
             <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{error}</span>
@@ -565,22 +565,22 @@ export function AdminDashboard() {
         )}
 
         {/* Applicants Table (Desktop) & Cards (Mobile) */}
-        <section className="overflow-hidden rounded-2xl border border-[#F6E8FF]/[0.12] bg-[#280E49]/90">
-          <div className="flex items-center justify-between border-b border-[#F6E8FF]/[0.1] px-5 py-4">
-            <h2 className="text-sm font-semibold text-[#FBFBFB]">
+        <section className="overflow-hidden rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215]">
+          <div className="flex items-center justify-between border-b border-[#EDEAE2]/[0.08] px-5 py-4">
+            <h2 className="text-sm font-semibold text-[#EDEAE2]">
               Applicants ({applicants.length})
             </h2>
-            <span className="font-mono text-[11px] text-[#D4BCE8]">
+            <span className="font-mono text-[11px] text-[#8E8B82]">
               Click any row to review
             </span>
           </div>
 
           {loading && applicants.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#D4BCE8]">
+            <div className="p-10 text-center text-sm text-[#8E8B82]">
               Loading applicants...
             </div>
           ) : applicants.length === 0 ? (
-            <div className="p-10 text-center text-sm text-[#D4BCE8]">
+            <div className="p-10 text-center text-sm text-[#8E8B82]">
               No applicants match the current filters.
             </div>
           ) : (
@@ -589,7 +589,7 @@ export function AdminDashboard() {
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[#F6E8FF]/[0.1] bg-[#160923]/55 font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]">
+                    <tr className="border-b border-[#EDEAE2]/[0.08] bg-[#0A0A0C]/60 font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]">
                       <th className="px-5 py-3.5">ID</th>
                       <th className="px-5 py-3.5">Candidate</th>
                       <th className="px-5 py-3.5">Roll / Year</th>
@@ -598,26 +598,26 @@ export function AdminDashboard() {
                       <th className="px-5 py-3.5">Rating</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#F6E8FF]/[0.08]">
+                  <tbody className="divide-y divide-[#EDEAE2]/[0.07]">
                     {applicants.map((app) => (
                       <tr
                         key={app._id}
                         onClick={() => openDrawer(app)}
-                        className="cursor-pointer transition-colors hover:bg-[#361460]/70"
+                        className="cursor-pointer transition-colors hover:bg-[#18181C]"
                       >
-                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#B9FF82]">
+                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#D6B88D]">
                           {app.applicationId}
                         </td>
                         <td className="px-5 py-4">
-                          <p className="font-medium text-[#FBFBFB]">
+                          <p className="font-medium text-[#EDEAE2]">
                             {app.fullName}
                           </p>
-                          <p className="text-xs text-[#D4BCE8]">{app.email}</p>
+                          <p className="text-xs text-[#8E8B82]">{app.email}</p>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#F6E8FF]">
+                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#EDEAE2]/85">
                           {app.rollNumber} · {app.year}
                         </td>
-                        <td className="px-5 py-4 text-xs text-[#D4BCE8]">
+                        <td className="px-5 py-4 text-xs text-[#8E8B82]">
                           {app.primaryDomain}
                         </td>
                         <td className="whitespace-nowrap px-5 py-4">
@@ -629,7 +629,7 @@ export function AdminDashboard() {
                             {app.status.replace("_", " ")}
                           </span>
                         </td>
-                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#B9FF82]">
+                        <td className="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#D6B88D]">
                           {app.rating > 0 ? `${app.rating} / 5` : "—"}
                         </td>
                       </tr>
@@ -639,16 +639,16 @@ export function AdminDashboard() {
               </div>
 
               {/* Mobile Cards (< md) */}
-              <div className="divide-y divide-[#F6E8FF]/[0.1] md:hidden">
+              <div className="divide-y divide-[#EDEAE2]/[0.08] md:hidden">
                 {applicants.map((app) => (
                   <button
                     key={app._id}
                     type="button"
                     onClick={() => openDrawer(app)}
-                    className="flex w-full cursor-pointer flex-col gap-2 p-4 text-left transition-colors hover:bg-[#361460]/60"
+                    className="flex w-full cursor-pointer flex-col gap-2 p-4 text-left transition-colors hover:bg-[#18181C]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs text-[#B9FF82]">
+                      <span className="font-mono text-xs text-[#D6B88D]">
                         {app.applicationId}
                       </span>
                       <span
@@ -659,10 +659,10 @@ export function AdminDashboard() {
                         {app.status.replace("_", " ")}
                       </span>
                     </div>
-                    <p className="font-semibold text-[#FBFBFB]">
+                    <p className="font-semibold text-[#EDEAE2]">
                       {app.fullName}
                     </p>
-                    <p className="text-xs text-[#D4BCE8]">
+                    <p className="text-xs text-[#8E8B82]">
                       {app.branch} · {app.year} · {app.rollNumber}
                     </p>
                   </button>
@@ -679,23 +679,23 @@ export function AdminDashboard() {
           role="dialog"
           aria-modal="true"
           aria-label={`Review ${selectedApplicant.fullName}`}
-          className="fixed inset-0 z-50 flex justify-end bg-[#10061B]/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm"
           onClick={() => setSelectedId(null)}
         >
           <div
             data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[#F6E8FF]/[0.15] bg-[#1B0832] p-6 shadow-2xl sm:p-8"
+            className="flex h-full w-full max-w-xl flex-col overflow-y-auto border-l border-[#EDEAE2]/[0.12] bg-[#0A0A0C] p-6 shadow-2xl sm:p-8"
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#F6E8FF]/[0.12] pb-5">
+            <div className="flex items-start justify-between gap-4 border-b border-[#EDEAE2]/[0.1] pb-5">
               <div>
-                <p className="font-mono text-xs text-[#B9FF82]">
+                <p className="font-mono text-xs text-[#D6B88D]">
                   {selectedApplicant.applicationId}
                 </p>
-                <h2 className="mt-1 text-2xl font-bold text-[#FBFBFB]">
+                <h2 className="mt-1 text-2xl font-bold text-[#EDEAE2]">
                   {selectedApplicant.fullName}
                 </h2>
-                <p className="mt-1 text-xs text-[#D4BCE8]">
+                <p className="mt-1 text-xs text-[#8E8B82]">
                   {selectedApplicant.email} · {selectedApplicant.phone}
                 </p>
               </div>
@@ -704,7 +704,7 @@ export function AdminDashboard() {
                 type="button"
                 onClick={() => setSelectedId(null)}
                 aria-label="Close drawer"
-                className="cursor-pointer rounded-lg border border-[#F6E8FF]/18 bg-[#280E49] p-2 text-[#FBFBFB] hover:border-[#B9FF82]"
+                className="cursor-pointer rounded-lg border border-[#EDEAE2]/15 bg-[#121215] p-2 text-[#EDEAE2] hover:border-[#D6B88D]"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -712,36 +712,36 @@ export function AdminDashboard() {
 
             <div className="mt-6 space-y-6">
               {/* Academic & Domain Metadata */}
-              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#F6E8FF]/[0.1] bg-[#280E49]/70 p-4 text-sm">
+              <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215] p-4 text-sm">
                 <div>
-                  <span className="font-mono text-[10px] uppercase text-[#D4BCE8]">
+                  <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
                     Branch &amp; Year
                   </span>
-                  <p className="mt-1 font-medium text-[#FBFBFB]">
+                  <p className="mt-1 font-medium text-[#EDEAE2]">
                     {selectedApplicant.branch} · {selectedApplicant.year}
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] uppercase text-[#D4BCE8]">
+                  <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
                     Roll / PRN
                   </span>
-                  <p className="mt-1 font-mono text-[#FBFBFB]">
+                  <p className="mt-1 font-mono text-[#EDEAE2]">
                     {selectedApplicant.rollNumber}
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] uppercase text-[#D4BCE8]">
+                  <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
                     Primary Domain
                   </span>
-                  <p className="mt-1 font-medium text-[#C98BF2]">
+                  <p className="mt-1 font-medium text-[#D6B88D]">
                     {selectedApplicant.primaryDomain}
                   </p>
                 </div>
                 <div>
-                  <span className="font-mono text-[10px] uppercase text-[#D4BCE8]">
+                  <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
                     Secondary Domain
                   </span>
-                  <p className="mt-1 text-[#FBFBFB]">
+                  <p className="mt-1 text-[#EDEAE2]">
                     {selectedApplicant.secondaryDomain || "—"}
                   </p>
                 </div>
@@ -749,14 +749,14 @@ export function AdminDashboard() {
 
               {selectedApplicant.skills && selectedApplicant.skills.length > 0 && (
                 <div>
-                  <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]">
+                  <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]">
                     Skills
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {selectedApplicant.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-[#F6E8FF]/15 bg-[#280E49] px-2.5 py-1 font-mono text-xs text-[#F6E8FF]"
+                        className="rounded-full border border-[#EDEAE2]/15 bg-[#121215] px-2.5 py-1 font-mono text-xs text-[#EDEAE2]"
                       >
                         {skill}
                       </span>
@@ -780,7 +780,7 @@ export function AdminDashboard() {
 
                 return (
                   <div>
-                    <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]">
+                    <p className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]">
                       Verified Links
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -790,7 +790,7 @@ export function AdminDashboard() {
                           href={link.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B9FF82]/40 bg-[#160923] px-3 py-1.5 font-mono text-xs text-[#B9FF82] hover:bg-[#B9FF82] hover:text-[#160923]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6B88D]/40 bg-[#121215] px-3 py-1.5 font-mono text-xs text-[#D6B88D] hover:bg-[#D6B88D] hover:text-[#0A0A0C]"
                         >
                           <span>{link.label}</span>
                           <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -803,21 +803,21 @@ export function AdminDashboard() {
 
               {/* Essays */}
               <div className="space-y-4">
-                <div className="rounded-xl border border-[#F6E8FF]/[0.1] bg-[#160923]/75 p-4">
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#B9FF82]">
+                <div className="rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215] p-4">
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-[#D6B88D]">
                     Why GenXCode?
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#FBFBFB]">
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#EDEAE2]">
                     {selectedApplicant.whyJoin}
                   </p>
                 </div>
 
                 {selectedApplicant.projectHighlight && (
-                  <div className="rounded-xl border border-[#F6E8FF]/[0.1] bg-[#160923]/75 p-4">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#C98BF2]">
+                  <div className="rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215] p-4">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#D6B88D]">
                       Built / Solved
                     </p>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#FBFBFB]">
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-[#EDEAE2]">
                       {selectedApplicant.projectHighlight}
                     </p>
                   </div>
@@ -825,12 +825,12 @@ export function AdminDashboard() {
               </div>
 
               {/* Reviewer Controls */}
-              <div className="space-y-4 border-t border-[#F6E8FF]/[0.12] pt-5">
+              <div className="space-y-4 border-t border-[#EDEAE2]/[0.1] pt-5">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label
                       htmlFor="drawer-status"
-                      className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]"
+                      className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]"
                     >
                       Status
                     </label>
@@ -840,7 +840,7 @@ export function AdminDashboard() {
                       onChange={(e) =>
                         setEditStatus(e.target.value as ApplicantStatus)
                       }
-                      className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] px-3 py-2.5 text-base text-[#FBFBFB] focus:border-[#B9FF82] focus:outline-none"
+                      className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#121215] px-3 py-2.5 text-base text-[#EDEAE2] focus:border-[#D6B88D] focus:outline-none"
                     >
                       {STATUS_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -851,7 +851,7 @@ export function AdminDashboard() {
                   </div>
 
                   <div>
-                    <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]">
+                    <span className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]">
                       Rating ({editRating}/5)
                     </span>
                     <div className="flex items-center gap-1.5 pt-1">
@@ -868,8 +868,8 @@ export function AdminDashboard() {
                           <Star
                             className={`h-5 w-5 ${
                               star <= editRating
-                                ? "fill-[#B9FF82] text-[#B9FF82]"
-                                : "text-[#9C7EB8]/50"
+                                ? "fill-[#D6B88D] text-[#D6B88D]"
+                                : "text-[#8E8B82]/45"
                             }`}
                           />
                         </button>
@@ -881,7 +881,7 @@ export function AdminDashboard() {
                 <div>
                   <label
                     htmlFor="drawer-notes"
-                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#D4BCE8]"
+                    className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider text-[#8E8B82]"
                   >
                     Reviewer Notes
                   </label>
@@ -892,17 +892,17 @@ export function AdminDashboard() {
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
                     placeholder="Internal review notes..."
-                    className="w-full rounded-lg border border-[#F6E8FF]/18 bg-[#160923] px-3.5 py-2.5 text-base text-[#FBFBFB] placeholder:text-[#D4BCE8]/45 focus:border-[#B9FF82] focus:outline-none"
+                    className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#121215] px-3.5 py-2.5 text-base text-[#EDEAE2] placeholder:text-[#8E8B82]/45 focus:border-[#D6B88D] focus:outline-none"
                   />
                 </div>
 
                 {saveError && (
-                  <p className="text-xs text-[#FF8FB1]">{saveError}</p>
+                  <p className="text-xs text-[#E58A7B]">{saveError}</p>
                 )}
 
                 <div className="flex items-center justify-between gap-3">
                   {saveMessage ? (
-                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#B9FF82]">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#D6B88D]">
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>{saveMessage}</span>
                     </span>
@@ -914,7 +914,7 @@ export function AdminDashboard() {
                     type="button"
                     onClick={handleSaveReview}
                     disabled={savingReview}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#B9FF82] px-5 py-2.5 font-mono text-xs font-semibold text-[#160923] transition-all duration-200 hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[#D6B88D] px-5 py-2.5 font-mono text-xs font-semibold text-[#0A0A0C] transition-all duration-200 hover:scale-[1.04] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <span>{savingReview ? "Saving..." : "Save Review"}</span>
                   </button>
