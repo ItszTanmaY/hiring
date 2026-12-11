@@ -15,7 +15,13 @@ import {
   ExternalLink,
   RotateCcw,
 } from "lucide-react";
-import { ACADEMIC_BRANCHES, ACADEMIC_YEARS } from "@/lib/recruitment-data";
+import {
+  ACADEMIC_BRANCHES,
+  ACADEMIC_YEARS,
+  DEPARTMENT_DETAILS,
+  RECRUITMENT_DOMAINS,
+  type RecruitmentDomain,
+} from "@/lib/recruitment-data";
 import {
   applicationSchema,
   STEP_FIELDS,
@@ -71,7 +77,7 @@ export function ApplicationDossier() {
       branch: "",
       year: "SY",
       rollNumber: "",
-      primaryDomain: "General",
+      primaryDomain: "" as unknown as RecruitmentDomain,
       secondaryDomain: "",
       skills: [],
       githubUrl: "",
@@ -93,12 +99,23 @@ export function ApplicationDossier() {
           values?: Partial<ApplicationFormInput>;
         };
         if (parsed.values) {
+          const validPrimary = (
+            RECRUITMENT_DOMAINS as readonly string[]
+          ).includes(String(parsed.values.primaryDomain ?? ""))
+            ? (parsed.values.primaryDomain as RecruitmentDomain)
+            : ("" as unknown as RecruitmentDomain);
+          const validSecondary = (
+            RECRUITMENT_DOMAINS as readonly string[]
+          ).includes(String(parsed.values.secondaryDomain ?? ""))
+            ? (parsed.values.secondaryDomain as RecruitmentDomain)
+            : "";
+
           reset({
             ...getValues(),
             ...parsed.values,
             // Normalize retired/optional metadata fields so stale drafts never block submission
-            primaryDomain: "General",
-            secondaryDomain: "",
+            primaryDomain: validPrimary,
+            secondaryDomain: validSecondary,
             skills: [],
             githubUrl: "",
             linkedinUrl: "",
@@ -312,7 +329,7 @@ export function ApplicationDossier() {
       branch: "",
       year: "SY",
       rollNumber: "",
-      primaryDomain: "General",
+      primaryDomain: "" as unknown as RecruitmentDomain,
       secondaryDomain: "",
       skills: [],
       githubUrl: "",
@@ -640,6 +657,85 @@ export function ApplicationDossier() {
                           </p>
                         )}
                       </div>
+
+                      <div>
+                        <label
+                          htmlFor="primaryDomain"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
+                        >
+                          Preferred Department *
+                        </label>
+                        <select
+                          id="primaryDomain"
+                          {...register("primaryDomain")}
+                          className={inputBaseClass}
+                        >
+                          <option value="">Select department</option>
+                          {RECRUITMENT_DOMAINS.map((dept, index) => (
+                            <option key={dept} value={dept}>
+                              {index + 1}. {dept}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.primaryDomain && (
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
+                            {errors.primaryDomain.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="secondaryDomain"
+                          className="mb-2 block text-xs font-medium text-[#8E8B82]"
+                        >
+                          Secondary Department (Optional)
+                        </label>
+                        <select
+                          id="secondaryDomain"
+                          {...register("secondaryDomain")}
+                          className={inputBaseClass}
+                        >
+                          <option value="">None</option>
+                          {RECRUITMENT_DOMAINS.map((dept, index) => (
+                            <option key={dept} value={dept}>
+                              {index + 1}. {dept}
+                            </option>
+                          ))}
+                        </select>
+                        {errors.secondaryDomain && (
+                          <p className="mt-1.5 text-xs text-[#E58A7B]">
+                            {errors.secondaryDomain.message}
+                          </p>
+                        )}
+                      </div>
+
+                      {watched.primaryDomain &&
+                        DEPARTMENT_DETAILS[
+                          watched.primaryDomain as RecruitmentDomain
+                        ] && (
+                          <div className="rounded-xl border border-[#D6B88D]/25 bg-[#0A0A0C]/75 p-4 sm:col-span-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#D6B88D]">
+                                Committee Responsibilities
+                              </span>
+                              <span className="font-mono text-[10px] text-[#8E8B82]">
+                                {
+                                  DEPARTMENT_DETAILS[
+                                    watched.primaryDomain as RecruitmentDomain
+                                  ].structure
+                                }
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-xs leading-relaxed text-[#EDEAE2]/85 sm:text-sm">
+                              {
+                                DEPARTMENT_DETAILS[
+                                  watched.primaryDomain as RecruitmentDomain
+                                ].responsibilities
+                              }
+                            </p>
+                          </div>
+                        )}
                     </div>
                   )}
 
@@ -820,6 +916,20 @@ export function ApplicationDossier() {
                   <p className="mt-1 truncate text-sm text-[#EDEAE2]">
                     {watched.email?.trim() ? watched.email.trim() : "—"}
                   </p>
+                </div>
+
+                <div className="border-t border-[#EDEAE2]/[0.09] pt-4">
+                  <span className="text-xs text-[#8E8B82]">
+                    Preferred Department
+                  </span>
+                  <p className="mt-1 truncate text-sm font-medium text-[#D6B88D]">
+                    {watched.primaryDomain || "—"}
+                  </p>
+                  {watched.secondaryDomain && (
+                    <p className="mt-1 truncate text-xs text-[#8E8B82]">
+                      Secondary: {watched.secondaryDomain}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

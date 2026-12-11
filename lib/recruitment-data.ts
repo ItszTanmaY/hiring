@@ -22,63 +22,119 @@ export const ACADEMIC_BRANCHES = [
 ] as const;
 
 export const RECRUITMENT_DOMAINS = [
-  "Web & Full-Stack",
-  "AI & Machine Learning",
-  "Cybersecurity",
-  "UI/UX & Motion Design",
-  "Hardware & IoT",
-  "PR & Operations",
+  "Event & Operations Department",
+  "Technical Development Department",
+  "Marketing & Relations Department",
+  "Creative Design Department",
+  "Media & Communications Department",
+  "Digital Outreach Department",
+  "Finance & Administration Department",
+  "Hospitality & Membership Department",
 ] as const;
 export type RecruitmentDomain = (typeof RECRUITMENT_DOMAINS)[number];
 
+export const DEPARTMENT_DETAILS: Record<
+  RecruitmentDomain,
+  { responsibilities: string; structure: string }
+> = {
+  "Event & Operations Department": {
+    responsibilities:
+      "Event planning, logistics, venue management, registration and discipline.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Technical Development Department": {
+    responsibilities:
+      "Coding, AI/ML, robotics, hackathons, workshops and project development.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Marketing & Relations Department": {
+    responsibilities:
+      "Event promotion, sponsorship, collaborations, networking and communication.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Creative Design Department": {
+    responsibilities:
+      "Poster design, banners, certificates, presentations and branding.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Media & Communications Department": {
+    responsibilities:
+      "Photography, videography, video editing, content writing and documentation.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Digital Outreach Department": {
+    responsibilities:
+      "Instagram, LinkedIn, WhatsApp, website and online promotions.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Finance & Administration Department": {
+    responsibilities:
+      "Budget planning, expense tracking, payments, records and reports.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+  "Hospitality & Membership Department": {
+    responsibilities:
+      "Guest management, welcoming speakers, member recruitment and alumni relations.",
+    structure: "1 Head · 1 Co-Head · 3–5 Members",
+  },
+};
+
 export const DOMAIN_SKILLS: Record<RecruitmentDomain, string[]> = {
-  "Web & Full-Stack": [
-    "TypeScript",
-    "React / Next.js",
-    "Node.js",
-    "MongoDB / SQL",
-    "Tailwind CSS",
-    "REST / GraphQL",
+  "Event & Operations Department": [
+    "Event Planning",
+    "Venue Logistics",
+    "Registration Desk",
+    "Stage Ops",
+    "Schedule Control",
   ],
-  "AI & Machine Learning": [
-    "Python",
-    "PyTorch",
-    "Transformers",
-    "RAG & Agents",
-    "Computer Vision",
-    "FastAPI",
+  "Technical Development Department": [
+    "TypeScript / Next.js",
+    "Python / AI & ML",
+    "Robotics / IoT",
+    "Hackathons",
+    "Workshops",
   ],
-  Cybersecurity: [
-    "Linux Internals",
-    "Web Exploitation",
-    "Reverse Engineering",
-    "Networking",
-    "Cryptography",
-    "Burp / Ghidra",
-  ],
-  "UI/UX & Motion Design": [
-    "Figma",
-    "Design Systems",
-    "GSAP / Motion",
-    "Prototyping",
-    "Typography",
-    "3D / Blender",
-  ],
-  "Hardware & IoT": [
-    "C / C++",
-    "Embedded Rust",
-    "ESP32 / STM32",
-    "KiCad / PCB",
-    "MQTT / BLE",
-    "ROS / Robotics",
-  ],
-  "PR & Operations": [
-    "Hackathon Ops",
+  "Marketing & Relations Department": [
     "Sponsorships",
-    "Technical Writing",
-    "Community Growth",
+    "Brand Partnerships",
+    "Campus Outreach",
     "Speaker Outreach",
-    "Stage Production",
+    "Pitching",
+  ],
+  "Creative Design Department": [
+    "Figma",
+    "Posters & Banners",
+    "Brand Identity",
+    "Decks & Slides",
+    "Certificates",
+  ],
+  "Media & Communications Department": [
+    "Photography",
+    "Videography",
+    "Video Editing",
+    "Content Writing",
+    "Documentation",
+  ],
+  "Digital Outreach Department": [
+    "Instagram Growth",
+    "LinkedIn",
+    "WhatsApp Community",
+    "Web Updates",
+    "Online Campaigns",
+  ],
+  "Finance & Administration Department": [
+    "Budget Planning",
+    "Expense Tracking",
+    "Payments & Billing",
+    "Records & Audits",
+    "Reports",
+  ],
+  "Hospitality & Membership Department": [
+    "Guest Management",
+    "Speaker Hosting",
+    "Member Onboarding",
+    "Alumni Relations",
+    "Coordination",
   ],
 };
 

@@ -92,10 +92,10 @@ export const applicationSchema = z
         message: "Roll Number / PRN must include alphanumeric characters.",
       }),
 
-    // Optional server-compatible metadata fields (kept for DB schema compatibility)
-    primaryDomain: z
-      .union([z.enum(RECRUITMENT_DOMAINS), z.literal("General")])
-      .default("General"),
+    // Department / Role selection (8 final club departments)
+    primaryDomain: z.enum(RECRUITMENT_DOMAINS, {
+      error: "Select your preferred department.",
+    }),
     secondaryDomain: z
       .union([z.enum(RECRUITMENT_DOMAINS), z.literal("")])
       .default(""),
@@ -121,15 +121,11 @@ export const applicationSchema = z
     website: z.string().optional().default(""),
   })
   .superRefine((data, ctx) => {
-    if (
-      data.secondaryDomain &&
-      data.primaryDomain !== "General" &&
-      data.secondaryDomain === data.primaryDomain
-    ) {
+    if (data.secondaryDomain && data.secondaryDomain === data.primaryDomain) {
       ctx.addIssue({
         code: "custom",
         path: ["secondaryDomain"],
-        message: "Secondary domain must differ from your primary domain.",
+        message: "Secondary department must differ from your primary department.",
       });
     }
   });
@@ -138,6 +134,15 @@ export type ApplicationFormInput = z.input<typeof applicationSchema>;
 export type ApplicationFormValues = z.output<typeof applicationSchema>;
 
 export const STEP_FIELDS: Record<1 | 2, (keyof ApplicationFormInput)[]> = {
-  1: ["fullName", "email", "phone", "branch", "year", "rollNumber"],
+  1: [
+    "fullName",
+    "email",
+    "phone",
+    "branch",
+    "year",
+    "rollNumber",
+    "primaryDomain",
+    "secondaryDomain",
+  ],
   2: ["whyJoin", "projectHighlight"],
 };

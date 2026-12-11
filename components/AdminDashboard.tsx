@@ -278,8 +278,8 @@ export function AdminDashboard() {
       "Roll Number",
       "Branch",
       "Year",
-      "Primary Domain",
-      "Secondary Domain",
+      "Primary Department",
+      "Secondary Department",
       "Skills",
       "GitHub URL",
       "LinkedIn URL",
@@ -420,12 +420,13 @@ export function AdminDashboard() {
 
           <div className="rounded-2xl border border-[#EDEAE2]/[0.1] bg-[#121215] p-5 lg:col-span-5">
             <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.16em] text-[#8E8B82]">
-              By Domain
+              By Department
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {domainMetricsList.map(([domain, count]) => (
                 <div
                   key={domain}
+                  title={domain}
                   className="rounded-lg border border-[#EDEAE2]/[0.08] bg-[#0A0A0C]/75 px-3 py-2"
                 >
                   <p className="truncate text-[11px] text-[#8E8B82]">{domain}</p>
@@ -479,11 +480,10 @@ export function AdminDashboard() {
               <select
                 value={domainFilter}
                 onChange={(e) => setDomainFilter(e.target.value)}
-                aria-label="Filter by Primary Domain"
+                aria-label="Filter by Department"
                 className="w-full rounded-lg border border-[#EDEAE2]/15 bg-[#0A0A0C] px-3 py-2.5 text-base text-[#EDEAE2] focus:border-[#D6B88D] focus:outline-none"
               >
-                <option value="">All Domains</option>
-                <option value="General">General</option>
+                <option value="">All Departments</option>
                 {RECRUITMENT_DOMAINS.map((domain) => (
                   <option key={domain} value={domain}>
                     {domain}
@@ -590,7 +590,7 @@ export function AdminDashboard() {
                       <th className="px-5 py-3.5">ID</th>
                       <th className="px-5 py-3.5">Candidate</th>
                       <th className="px-5 py-3.5">Roll / Year</th>
-                      <th className="px-5 py-3.5">Domain</th>
+                      <th className="px-5 py-3.5">Department</th>
                       <th className="px-5 py-3.5">Status</th>
                       <th className="px-5 py-3.5">Rating</th>
                     </tr>
@@ -728,7 +728,7 @@ export function AdminDashboard() {
                 </div>
                 <div>
                   <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
-                    Primary Domain
+                    Preferred Department
                   </span>
                   <p className="mt-1 font-medium text-[#D6B88D]">
                     {selectedApplicant.primaryDomain}
@@ -736,7 +736,7 @@ export function AdminDashboard() {
                 </div>
                 <div>
                   <span className="font-mono text-[10px] uppercase text-[#8E8B82]">
-                    Secondary Domain
+                    Secondary Department
                   </span>
                   <p className="mt-1 text-[#EDEAE2]">
                     {selectedApplicant.secondaryDomain || "—"}
