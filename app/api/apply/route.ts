@@ -2,7 +2,12 @@ import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { connectDB } from "@/lib/mongodb";
 import { Applicant } from "@/models/Applicant";
-import { checkIpRateLimit } from "@/lib/rate-limit";
+import {
+  checkDistributedRateLimit,
+  checkIpRateLimit,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 import {
   applicationSchema,
   hasUnsafeMongoKeys,
@@ -12,16 +17,6 @@ import {
 } from "@/lib/application-schema";
 
 const MAX_BODY_BYTES = 32_768;
-
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "unknown";
-}
 
 function generateApplicationId(): string {
   const token = randomBytes(3).toString("hex").toUpperCase().slice(0, 4);
@@ -59,10 +54,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 2. IP rate limiting (max 5 requests / minute)
+    // 2. Fast in-memory IP burst limit (max 5 requests / minute)
     const ip = getClientIp(request);
-    const rateLimit = checkIpRateLimit(ip, 5, 60_000);
-    if (!rateLimit.allowed) {
+    const burstLimit = checkIpRateLimit(`apply-1m:${ip}`, 5, 60_000);
+    if (!burstLimit.allowed) {
       return NextResponse.json(
         {
           error:
@@ -70,9 +65,7 @@ export async function POST(request: NextRequest) {
         },
         {
           status: 429,
-          headers: {
-            "Retry-After": String(rateLimit.retryAfterSeconds),
-          },
+          headers: rateLimitHeaders(burstLimit),
         }
       );
     }
@@ -164,6 +157,25 @@ export async function POST(request: NextRequest) {
     }
 
     await connectDB();
+
+    // Distributed rate limit across serverless instances (max 10 submissions / 10 minutes per IP)
+    const sustainedLimit = await checkDistributedRateLimit(
+      `apply-10m:${ip}`,
+      10,
+      600_000
+    );
+    if (!sustainedLimit.allowed) {
+      return NextResponse.json(
+        {
+          error:
+            "Too many submissions from this network. Please wait a few minutes and try again.",
+        },
+        {
+          status: 429,
+          headers: rateLimitHeaders(sustainedLimit),
+        }
+      );
+    }
 
     const existing = await Applicant.findOne({
       $or: [{ emailNormalized }, { rollNumberNormalized }],

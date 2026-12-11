@@ -7,27 +7,26 @@ import {
   verifyAdminPassword,
 } from "@/lib/auth";
 import { hasUnsafeMongoKeys } from "@/lib/application-schema";
-import { checkIpRateLimit } from "@/lib/rate-limit";
-
-function getClientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
-  }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
+import {
+  checkDistributedRateLimit,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
   try {
     const ip = getClientIp(request);
-    const rate = checkIpRateLimit(`admin-login:${ip}`, 8, 60_000);
+    const rate = await checkDistributedRateLimit(
+      `admin-login-5m:${ip}`,
+      8,
+      300_000
+    );
     if (!rate.allowed) {
       return NextResponse.json(
-        { error: "Too many login attempts. Please wait a minute and retry." },
+        { error: "Too many login attempts. Please wait a few minutes and retry." },
         {
           status: 429,
-          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+          headers: rateLimitHeaders(rate),
         }
       );
     }

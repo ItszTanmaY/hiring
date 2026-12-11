@@ -3,6 +3,11 @@ import { verifyAdminSession } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Applicant } from "@/models/Applicant";
 import {
+  checkIpRateLimit,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
+import {
   ALL_ACCEPTED_YEARS,
   RECRUITMENT_DOMAINS,
 } from "@/lib/recruitment-data";
@@ -22,6 +27,15 @@ export async function GET(request: NextRequest) {
   const isAuthed = await verifyAdminSession();
   if (!isAuthed) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = getClientIp(request);
+  const rate = checkIpRateLimit(`admin-read:${ip}`, 60, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many requests. Please slow down." },
+      { status: 429, headers: rateLimitHeaders(rate) }
+    );
   }
 
   if (!process.env.MONGODB_URI) {

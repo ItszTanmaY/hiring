@@ -5,6 +5,11 @@ import { verifyAdminSession } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Applicant } from "@/models/Applicant";
 import { hasUnsafeMongoKeys } from "@/lib/application-schema";
+import {
+  checkIpRateLimit,
+  getClientIp,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 
 const patchApplicantSchema = z
   .object({
@@ -23,6 +28,25 @@ export async function PATCH(
   const isAuthed = await verifyAdminSession();
   if (!isAuthed) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const ip = getClientIp(request);
+  const rate = checkIpRateLimit(`admin-write:${ip}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Too many updates. Please wait a moment and try again." },
+      { status: 429, headers: rateLimitHeaders(rate) }
+    );
+  }
+
+  if (!process.env.MONGODB_URI) {
+    return NextResponse.json(
+      {
+        error:
+          "Database is not connected yet (add MONGODB_URI in your Vercel Environment Variables and redeploy).",
+      },
+      { status: 503 }
+    );
   }
 
   try {
