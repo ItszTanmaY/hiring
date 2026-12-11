@@ -128,9 +128,19 @@ export function EditorialManifesto() {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-20 border-t border-[#F6E8FF]/[0.12] bg-[#1B0832] py-24 sm:py-36"
+      className="relative z-20 overflow-hidden border-t border-[#F6E8FF]/[0.12] bg-[#1B0832] py-24 sm:py-36"
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      {/* Subtle radial-faded architectural grid backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(246,232,255,0.055)_1px,transparent_1px),linear-gradient(to_bottom,rgba(246,232,255,0.055)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_78%_68%_at_50%_45%,#000_30%,transparent_100%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_45%_at_50%_42%,rgba(124,52,186,0.22),transparent)]"
+      />
+
+      <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <p className="mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#B9FF82]">
           About GenXCode
         </p>

@@ -94,6 +94,10 @@ export interface CorePillar {
 export interface SelectionStage {
   title: string;
   summary: string;
+  expectation: string;
+  image: string;
+  imageAlt: string;
+  caption: string;
 }
 
 export const CORE_PILLARS: CorePillar[] = [
@@ -143,15 +147,27 @@ export const SELECTION_STAGES: SelectionStage[] = [
     title: "Application Review",
     summary:
       "We read every response ourselves. Tell us what you care about building and what you have worked on so far.",
+    expectation: "Curiosity and honest intent matter more than buzzwords.",
+    image: "/images/track-ai.jpg",
+    imageAlt: "Smoked glass prisms with warm light filaments",
+    caption: "We look for curiosity, clarity & real intent",
   },
   {
     title: "Short Task Round",
     summary:
       "Shortlisted applicants receive a practical prompt—a small build, debug challenge, design flow, or ops plan.",
+    expectation: "No trick trivia—just a realistic hands-on mini problem.",
+    image: "/images/track-hardware.jpg",
+    imageAlt: "Close-up of matte black circuit board with fine traces",
+    caption: "Hands-on problem solving over memorized theory",
   },
   {
     title: "Team Conversation",
     summary:
       "A relaxed 1-on-1 chat with current GenXCode members about how you approached the task and what you want to learn this year.",
+    expectation: "Walk us through your thinking and meet the people you'll build with.",
+    image: "/images/track-ops.jpg",
+    imageAlt: "Modern dark auditorium and collaborative tables under warm lights",
+    caption: "Meet the builders and talk through your craft",
   },
 ];
