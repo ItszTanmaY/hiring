@@ -17,20 +17,26 @@ const PILLAR_MEDIA = [
   {
     code: "01",
     discipline: "BUILD CULTURE",
-    src: "/images/pillar-build.jpg",
-    alt: "Student engineers collaborating on laptops at a warm-lit studio desk",
+    src: "/images/pillar-float-build.png",
+    alt: "Floating dual-monitor coding desk setup with clean dark architecture",
+    badgeA: "{ }",
+    badgeB: "< />",
   },
   {
     code: "02",
     discipline: "EXPLORATION",
-    src: "/images/pillar-curious.jpg",
-    alt: "Developer testing a hardware prototype and dark terminal rig",
+    src: "/images/pillar-float-curious.png",
+    alt: "Floating hardware lab desk with oscilloscope, breadboard, and Raspberry Pi",
+    badgeA: "0x2A",
+    badgeB: "GPIO",
   },
   {
     code: "03",
     discipline: "ENGINEERING CRAFT",
-    src: "/images/pillar-craft.jpg",
-    alt: "Designer and engineer refining dark-mode UI grids and components",
+    src: "/images/pillar-float-craft.png",
+    alt: "Floating design and engineering studio desk with spline curves and rotary dial",
+    badgeA: "BEZIER",
+    badgeB: "60FPS",
   },
 ] as const;
 
@@ -88,12 +94,14 @@ export function PinnedPillarShowcase() {
 
       const mm = gsap.matchMedia();
 
-      // Desktop & tablet (>= 768px): Pinned horizontal gallery scrub
+      // Desktop & tablet (>= 768px): Pinned horizontal gallery + multi-plane floating parallax
       mm.add(
         "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
         () => {
           const panels = gsap.utils.toArray<HTMLElement>(".pillar-panel", track);
           if (panels.length < 2) return;
+
+          const gridBg = section.querySelector<HTMLElement>(".pillar-grid-bg");
 
           const horizontalTween = gsap.to(track, {
             xPercent: -((panels.length - 1) / panels.length) * 100,
@@ -119,15 +127,45 @@ export function PinnedPillarShowcase() {
 
           scrollTriggerRef.current = horizontalTween.scrollTrigger ?? null;
 
-          panels.forEach((panel) => {
-            const photo = panel.querySelector<HTMLElement>(".pillar-photo");
-            const frame = panel.querySelector<HTMLElement>(".pillar-frame");
-            if (photo) {
+          if (gridBg) {
+            gsap.fromTo(
+              gridBg,
+              { xPercent: 0 },
+              {
+                xPercent: -6,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top top",
+                  end: () => `+=${window.innerHeight * 2}`,
+                  scrub: true,
+                },
+              }
+            );
+          }
+
+          panels.forEach((panel, idx) => {
+            const floatStage =
+              panel.querySelector<HTMLElement>(".pillar-float-stage");
+            const floatVisual =
+              panel.querySelector<HTMLElement>(".pillar-float-visual");
+            const accentA =
+              panel.querySelector<HTMLElement>(".pillar-accent-a");
+            const accentB =
+              panel.querySelector<HTMLElement>(".pillar-accent-b");
+            const kicker = panel.querySelector<HTMLElement>(".pillar-kicker");
+            const title = panel.querySelector<HTMLElement>(".pillar-title");
+            const copy = panel.querySelector<HTMLElement>(".pillar-copy");
+            const cards = gsap.utils.toArray<HTMLElement>(".pillar-card", panel);
+
+            if (floatStage) {
               gsap.fromTo(
-                photo,
-                { scale: 1.1 },
+                floatStage,
+                { x: 84, y: 34, rotation: 2 },
                 {
-                  scale: 1,
+                  x: -84,
+                  y: -34,
+                  rotation: -2,
                   ease: "none",
                   scrollTrigger: {
                     trigger: panel,
@@ -139,12 +177,24 @@ export function PinnedPillarShowcase() {
                 }
               );
             }
-            if (frame) {
+
+            if (floatVisual) {
+              gsap.to(floatVisual, {
+                y: -11,
+                duration: 3.0 + idx * 0.3,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
+              });
+            }
+
+            if (accentA) {
               gsap.fromTo(
-                frame,
-                { y: 18 },
+                accentA,
+                { x: 135, y: -38 },
                 {
-                  y: -12,
+                  x: -135,
+                  y: 38,
                   ease: "none",
                   scrollTrigger: {
                     trigger: panel,
@@ -156,16 +206,125 @@ export function PinnedPillarShowcase() {
                 }
               );
             }
+
+            if (accentB) {
+              gsap.fromTo(
+                accentB,
+                { x: -110, y: 32 },
+                {
+                  x: 110,
+                  y: -32,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+
+            if (kicker) {
+              gsap.fromTo(
+                kicker,
+                { x: 18 },
+                {
+                  x: -18,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+
+            if (title) {
+              gsap.fromTo(
+                title,
+                { x: 32 },
+                {
+                  x: -32,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+
+            if (copy) {
+              gsap.fromTo(
+                copy,
+                { x: 44 },
+                {
+                  x: -44,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            }
+
+            cards.forEach((card, cardIdx) => {
+              gsap.fromTo(
+                card,
+                { x: 26 + cardIdx * 12 },
+                {
+                  x: -(26 + cardIdx * 12),
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    containerAnimation: horizontalTween,
+                    start: "left right",
+                    end: "right left",
+                    scrub: true,
+                  },
+                }
+              );
+            });
           });
         }
       );
 
-      // Mobile (< 768px): Natural vertical stack with clean per-panel triggers
+      // Mobile (< 768px): Vertical stack with per-component scroll animations + floating parallax
       mm.add(
         "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
         () => {
           scrollTriggerRef.current = null;
           const panels = gsap.utils.toArray<HTMLElement>(".pillar-panel", track);
+          const gridBg = section.querySelector<HTMLElement>(".pillar-grid-bg");
+
+          if (gridBg) {
+            gsap.fromTo(
+              gridBg,
+              { yPercent: -6 },
+              {
+                yPercent: 6,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: section,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+          }
 
           panels.forEach((panel, idx) => {
             ScrollTrigger.create({
@@ -176,21 +335,108 @@ export function PinnedPillarShowcase() {
               onEnterBack: () => setActiveChapter(idx),
             });
 
-            const rect = panel.getBoundingClientRect();
-            if (rect.top > window.innerHeight * 0.92) {
-              gsap.from(panel, {
-                y: 20,
-                opacity: 0,
-                duration: 0.55,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-                scrollTrigger: {
-                  trigger: panel,
-                  start: "top 88%",
-                  once: true,
-                  fastScrollEnd: true,
-                },
+            const floatStage =
+              panel.querySelector<HTMLElement>(".pillar-float-stage");
+            const floatVisual =
+              panel.querySelector<HTMLElement>(".pillar-float-visual");
+            const accentA =
+              panel.querySelector<HTMLElement>(".pillar-accent-a");
+            const accentB =
+              panel.querySelector<HTMLElement>(".pillar-accent-b");
+            const kicker = panel.querySelector<HTMLElement>(".pillar-kicker");
+            const title = panel.querySelector<HTMLElement>(".pillar-title");
+            const copy = panel.querySelector<HTMLElement>(".pillar-copy");
+            const cards = gsap.utils.toArray<HTMLElement>(".pillar-card", panel);
+
+            if (floatStage) {
+              gsap.fromTo(
+                floatStage,
+                { y: 38, scale: 0.94 },
+                {
+                  y: -34,
+                  scale: 1.04,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.45,
+                  },
+                }
+              );
+            }
+
+            if (floatVisual) {
+              gsap.to(floatVisual, {
+                y: -8,
+                duration: 2.8 + idx * 0.25,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut",
               });
+            }
+
+            if (accentA) {
+              gsap.fromTo(
+                accentA,
+                { y: 42, x: -10 },
+                {
+                  y: -42,
+                  x: 10,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.4,
+                  },
+                }
+              );
+            }
+
+            if (accentB) {
+              gsap.fromTo(
+                accentB,
+                { y: -32, x: 10 },
+                {
+                  y: 32,
+                  x: -10,
+                  ease: "none",
+                  scrollTrigger: {
+                    trigger: panel,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: 0.4,
+                  },
+                }
+              );
+            }
+
+            const rect = panel.getBoundingClientRect();
+            if (rect.top > window.innerHeight * 0.96) {
+              const mobileTargets = [
+                kicker,
+                title,
+                copy,
+                ...cards,
+              ].filter((el): el is HTMLElement => Boolean(el));
+
+              if (mobileTargets.length > 0) {
+                gsap.from(mobileTargets, {
+                  y: 18,
+                  opacity: 0,
+                  duration: 0.5,
+                  stagger: 0.06,
+                  ease: "power3.out",
+                  clearProps: "transform,opacity",
+                  scrollTrigger: {
+                    trigger: panel,
+                    start: "top 96%",
+                    once: true,
+                    fastScrollEnd: true,
+                  },
+                });
+              }
             }
           });
         }
@@ -211,18 +457,18 @@ export function PinnedPillarShowcase() {
       aria-label="How GenXCode works"
       className="relative z-20 overflow-x-clip border-y border-[#EDEAE2]/[0.09] bg-[#0D0D10]"
     >
-      {/* Architectural drafting grid + warm champagne spotlight */}
+      {/* Architectural drafting grid with scroll parallax */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(237,234,226,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(237,234,226,0.03)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_80%_75%_at_50%_50%,#000_25%,transparent_100%)]"
+        className="pillar-grid-bg pointer-events-none absolute -inset-x-24 -inset-y-16 bg-[linear-gradient(to_right,rgba(237,234,226,0.032)_1px,transparent_1px),linear-gradient(to_bottom,rgba(237,234,226,0.032)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_82%_75%_at_50%_50%,#000_25%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_58%_at_74%_44%,rgba(214,184,141,0.11),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_68%_58%_at_74%_48%,rgba(214,184,141,0.12),transparent_70%)]"
       />
 
       {/* Studio Telemetry HUD: static flow on mobile, pinned top overlay on desktop */}
-      <div className="relative z-30 mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-10 pb-4 md:pointer-events-none md:absolute md:inset-x-0 md:top-[72px] md:flex-row md:items-center md:justify-between md:px-6 md:pt-5 md:pb-0 lg:px-8">
+      <div className="relative z-30 mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-10 pb-2 md:pointer-events-none md:absolute md:inset-x-0 md:top-[72px] md:flex-row md:items-center md:justify-between md:px-6 md:pt-5 md:pb-0 lg:px-8">
         <div className="flex items-center justify-between gap-3 md:justify-start">
           <div className="flex items-center gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#D6B88D] sm:text-xs">
@@ -235,7 +481,7 @@ export function PinnedPillarShowcase() {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-1 rounded-full border border-[#EDEAE2]/12 bg-[#121215]/90 p-1 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md md:pointer-events-auto md:flex md:items-center md:gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#EDEAE2]/12 bg-[#121215]/90 p-1 shadow-[0_8px_28px_rgba(0,0,0,0.45)] backdrop-blur-md sm:rounded-full md:pointer-events-auto md:flex-nowrap md:gap-1.5">
           {CORE_PILLARS.map((pillar, idx) => {
             const isActive = idx === activeChapter;
             return (
@@ -243,7 +489,7 @@ export function PinnedPillarShowcase() {
                 key={pillar.label}
                 type="button"
                 onClick={() => scrollToChapter(idx)}
-                className={`cursor-pointer truncate rounded-full px-2 py-1.5 text-center font-mono text-[10px] uppercase tracking-[0.04em] transition-all duration-300 md:px-3.5 md:text-[11px] md:tracking-[0.12em] ${
+                className={`cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1.5 text-center font-mono text-[9.5px] uppercase tracking-[0.04em] transition-all duration-300 sm:px-3.5 sm:text-[11px] sm:tracking-[0.12em] ${
                   isActive
                     ? "bg-[#D6B88D] font-semibold text-[#0A0A0C] shadow-[0_2px_12px_rgba(214,184,141,0.28)]"
                     : "text-[#8E8B82] hover:text-[#EDEAE2]"
@@ -267,9 +513,9 @@ export function PinnedPillarShowcase() {
             <article
               key={pillar.label}
               id={`pillar-${idx}`}
-              className="pillar-panel relative flex w-full shrink-0 items-center border-b border-[#EDEAE2]/[0.08] px-4 py-10 last:border-b-0 md:min-h-[100dvh] md:w-1/3 md:overflow-hidden md:border-b-0 md:border-r md:px-6 md:pb-14 md:pt-32 md:last:border-r-0 lg:px-8 motion-reduce:md:min-h-[65vh] motion-reduce:md:w-full motion-reduce:md:border-b motion-reduce:md:border-r-0"
+              className="pillar-panel relative flex w-full shrink-0 items-center border-b border-[#EDEAE2]/[0.08] px-4 py-9 last:border-b-0 md:min-h-[100dvh] md:w-1/3 md:overflow-hidden md:border-b-0 md:border-r md:px-6 md:pb-14 md:pt-32 md:last:border-r-0 lg:px-8 motion-reduce:md:min-h-[65vh] motion-reduce:md:w-full motion-reduce:md:border-b motion-reduce:md:border-r-0"
             >
-              <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-10 lg:gap-12">
+              <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-8 lg:gap-12">
                 {/* Left Editorial Column */}
                 <div className="relative md:col-span-6">
                   <span
@@ -280,7 +526,7 @@ export function PinnedPillarShowcase() {
                   </span>
 
                   <div className="relative">
-                    <div className="mb-2.5 flex items-center gap-2.5 sm:mb-3">
+                    <div className="pillar-kicker mb-2.5 flex items-center gap-2.5 sm:mb-3">
                       <span className="inline-flex items-center rounded-md border border-[#D6B88D]/30 bg-[#D6B88D]/10 px-2 py-0.5 font-mono text-[10px] font-medium tracking-[0.16em] text-[#D6B88D]">
                         {media.code}
                       </span>
@@ -289,24 +535,26 @@ export function PinnedPillarShowcase() {
                       </span>
                     </div>
 
-                    <h2 className="text-[clamp(1.7rem,3.6vw,3.2rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#EDEAE2]">
+                    <h2 className="pillar-title text-[clamp(1.7rem,3.6vw,3.2rem)] font-bold leading-[1.08] tracking-[-0.03em] text-[#EDEAE2]">
                       {pillar.title}
                     </h2>
 
-                    <p className="mt-2.5 text-sm font-medium leading-snug text-[#D6B88D]/90 sm:mt-3 sm:text-[17px]">
-                      {pillar.headline}
-                    </p>
+                    <div className="pillar-copy">
+                      <p className="mt-2.5 text-sm font-medium leading-snug text-[#D6B88D]/90 sm:mt-3 sm:text-[17px]">
+                        {pillar.headline}
+                      </p>
 
-                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#8E8B82] sm:mt-3 sm:text-[15px]">
-                      {pillar.description}
-                    </p>
+                      <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#8E8B82] sm:mt-3 sm:text-[15px]">
+                        {pillar.description}
+                      </p>
+                    </div>
 
                     {/* Interactive Studio Principle Cards */}
                     <ul className="mt-5 space-y-2.5 sm:mt-6">
                       {pillar.highlights.map((item, itemIdx) => (
                         <li
                           key={item}
-                          className="group flex items-center justify-between gap-3 rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215]/90 px-3.5 py-2.5 transition-all duration-300 hover:border-[#D6B88D]/45 hover:bg-[#18181C] sm:px-4 sm:py-3"
+                          className="pillar-card group flex items-center justify-between gap-3 rounded-xl border border-[#EDEAE2]/[0.09] bg-[#121215]/90 px-3.5 py-2.5 transition-all duration-300 hover:border-[#D6B88D]/45 hover:bg-[#18181C] sm:px-4 sm:py-3"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <span className="shrink-0 font-mono text-[10px] font-semibold tracking-wider text-[#D6B88D] sm:text-xs">
@@ -327,44 +575,41 @@ export function PinnedPillarShowcase() {
                   </div>
                 </div>
 
-                {/* Right Layered Studio Frame */}
-                <div className="pillar-frame relative md:col-span-6">
-                  {/* Subtle champagne studio halo behind card */}
+                {/* Right Floating 3D Isometric Desk Object (Parallax + Ambient Float) */}
+                <div className="relative flex items-center justify-center py-4 md:col-span-6 md:py-0">
+                  {/* Ambient studio glow halo */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -inset-4 hidden rounded-3xl bg-[radial-gradient(circle_at_50%_50%,rgba(214,184,141,0.14),transparent_70%)] opacity-80 blur-xl md:block"
+                    className="pointer-events-none absolute inset-x-4 inset-y-6 rounded-full bg-[radial-gradient(circle_at_50%_52%,rgba(214,184,141,0.16),transparent_68%)] blur-2xl"
                   />
 
-                  <div className="relative overflow-hidden rounded-2xl border border-[#EDEAE2]/15 bg-[#121215] p-1.5 shadow-[0_24px_64px_rgba(0,0,0,0.65)] sm:p-2">
-                    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl sm:aspect-[4/3]">
+                  {/* Subtle depth parallax satellite accents */}
+                  <span
+                    aria-hidden="true"
+                    className="pillar-accent-a pointer-events-none absolute left-2 top-3 z-20 rounded-full border border-[#D6B88D]/30 bg-[#121215]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[#D6B88D] shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:left-6 sm:top-4"
+                  >
+                    {media.badgeA}
+                  </span>
+
+                  <span
+                    aria-hidden="true"
+                    className="pillar-accent-b pointer-events-none absolute bottom-3 right-2 z-20 rounded-full border border-[#EDEAE2]/15 bg-[#121215]/85 px-2.5 py-1 font-mono text-[10px] tracking-[0.16em] text-[#EDEAE2]/80 shadow-[0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:bottom-4 sm:right-6"
+                  >
+                    {media.badgeB}
+                  </span>
+
+                  {/* Crisp High-Res Parallax Stage + Floating Visual */}
+                  <div className="pillar-float-stage relative w-full max-w-[360px] sm:max-w-[460px] md:max-w-[540px]">
+                    <div className="pillar-float-visual relative aspect-[1099/710] w-full">
                       <Image
                         src={media.src}
                         alt={media.alt}
                         fill
-                        sizes="(max-width: 768px) 100vw, 45vw"
-                        className="pillar-photo object-cover"
+                        quality={95}
+                        priority={idx === 0}
+                        sizes="(max-width: 640px) 360px, (max-width: 768px) 460px, 540px"
+                        className="object-contain drop-shadow-[0_28px_48px_rgba(0,0,0,0.75)]"
                       />
-
-                      {/* Warm Nocturne editorial vignette */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/85 via-[#0A0A0C]/15 to-transparent"
-                      />
-
-                      {/* Subtle top-left discipline tag inside frame */}
-                      <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#EDEAE2]/15 bg-[#0A0A0C]/75 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#EDEAE2] backdrop-blur-md">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#D6B88D]" />
-                        <span>{pillar.label}</span>
-                      </div>
-                    </div>
-
-                    <div className="mt-1.5 flex items-center justify-between gap-3 rounded-xl border border-[#EDEAE2]/[0.07] bg-[#0A0A0C]/90 px-3.5 py-2.5 sm:mt-2 sm:px-4 sm:py-3">
-                      <p className="text-xs font-medium text-[#EDEAE2] sm:text-sm">
-                        {pillar.caption}
-                      </p>
-                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.16em] text-[#D6B88D]">
-                        GenXCode
-                      </span>
                     </div>
                   </div>
                 </div>

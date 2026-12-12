@@ -103,15 +103,50 @@ export function EditorialManifesto() {
 
         if (stats.length > 0) {
           gsap.from(stats, {
-            y: 18,
+            y: 24,
             opacity: 0,
-            duration: 0.65,
-            stagger: 0.08,
+            duration: 0.7,
+            stagger: 0.12,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: stats[0],
               start: "top 88%",
+              once: true,
+              fastScrollEnd: true,
+            },
+          });
+        }
+
+        const gridBackdrop = section.querySelector<HTMLElement>(".manifesto-grid");
+        if (gridBackdrop) {
+          gsap.fromTo(
+            gridBackdrop,
+            { yPercent: -8 },
+            {
+              yPercent: 8,
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        const kicker = section.querySelector<HTMLElement>(".manifesto-kicker");
+        if (kicker) {
+          gsap.from(kicker, {
+            x: -18,
+            opacity: 0,
+            duration: 0.6,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: section,
+              start: "top 82%",
               once: true,
               fastScrollEnd: true,
             },
@@ -130,10 +165,10 @@ export function EditorialManifesto() {
       id="about"
       className="relative z-20 overflow-hidden border-t border-[#EDEAE2]/[0.09] bg-[#0A0A0C] py-24 sm:py-36"
     >
-      {/* Subtle radial-faded architectural grid backdrop */}
+      {/* Subtle radial-faded architectural grid backdrop with scroll parallax */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(237,234,226,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(237,234,226,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_78%_68%_at_50%_45%,#000_30%,transparent_100%)]"
+        className="manifesto-grid pointer-events-none absolute -inset-y-16 inset-x-0 bg-[linear-gradient(to_right,rgba(237,234,226,0.045)_1px,transparent_1px),linear-gradient(to_bottom,rgba(237,234,226,0.045)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_78%_68%_at_50%_45%,#000_30%,transparent_100%)]"
       />
       <div
         aria-hidden="true"
@@ -141,7 +176,7 @@ export function EditorialManifesto() {
       />
 
       <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <p className="mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#D6B88D]">
+        <p className="manifesto-kicker mb-10 font-mono text-xs uppercase tracking-[0.18em] text-[#D6B88D]">
           About GenXCode
         </p>
 

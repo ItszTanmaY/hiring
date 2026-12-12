@@ -27,6 +27,11 @@ export function SelectionProcess() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const rows = gsap.utils.toArray<HTMLElement>(".process-row", section);
+        const headerEl = section.querySelector<HTMLElement>(".process-header");
+        const visualParallax = section.querySelector<HTMLElement>(
+          ".process-visual-parallax"
+        );
+        const dotBg = section.querySelector<HTMLElement>(".process-dot-bg");
 
         rows.forEach((row, idx) => {
           ScrollTrigger.create({
@@ -40,20 +45,71 @@ export function SelectionProcess() {
 
         const rect = section.getBoundingClientRect();
         if (rect.top > window.innerHeight * 0.9) {
+          if (headerEl) {
+            gsap.from(headerEl.children, {
+              y: 20,
+              opacity: 0,
+              duration: 0.65,
+              stagger: 0.1,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: section,
+                start: "top 84%",
+                once: true,
+                fastScrollEnd: true,
+              },
+            });
+          }
+
           gsap.from(rows, {
-            y: 22,
+            y: 24,
             opacity: 0,
             duration: 0.65,
-            stagger: 0.08,
+            stagger: 0.1,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: section,
-              start: "top 82%",
+              start: "top 80%",
               once: true,
               fastScrollEnd: true,
             },
           });
+        }
+
+        if (visualParallax) {
+          gsap.fromTo(
+            visualParallax,
+            { y: 34 },
+            {
+              y: -28,
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.5,
+              },
+            }
+          );
+        }
+
+        if (dotBg) {
+          gsap.fromTo(
+            dotBg,
+            { yPercent: -6 },
+            {
+              yPercent: 6,
+              ease: "none",
+              scrollTrigger: {
+                trigger: section,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
         }
       });
 
@@ -68,14 +124,14 @@ export function SelectionProcess() {
       id="process"
       className="relative z-20 scroll-mt-20 border-t border-[#EDEAE2]/[0.09] bg-[#0A0A0C] py-24 sm:py-32"
     >
-      {/* Subtle radial-faded dot matrix texture */}
+      {/* Subtle radial-faded dot matrix texture with scroll parallax */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(214,184,141,0.16)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_75%_65%_at_75%_48%,#000_25%,transparent_100%)]"
+        className="process-dot-bg pointer-events-none absolute -inset-y-12 inset-x-0 bg-[radial-gradient(rgba(214,184,141,0.16)_1px,transparent_1px)] bg-[size:28px_28px] [mask-image:radial-gradient(ellipse_75%_65%_at_75%_48%,#000_25%,transparent_100%)]"
       />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-14 flex flex-col justify-between gap-4 border-b border-[#EDEAE2]/[0.09] pb-8 sm:flex-row sm:items-end">
+        <div className="process-header mb-14 flex flex-col justify-between gap-4 border-b border-[#EDEAE2]/[0.09] pb-8 sm:flex-row sm:items-end">
           <div>
             <p className="mb-3 font-mono text-xs uppercase tracking-[0.18em] text-[#D6B88D]">
               Selection Process
@@ -157,8 +213,8 @@ export function SelectionProcess() {
             })}
           </div>
 
-          {/* Right: Relatable Visual Showcase Frame */}
-          <div className="lg:sticky lg:top-24 lg:col-span-5">
+          {/* Right: Relatable Visual Showcase Frame with Parallax */}
+          <div className="process-visual-parallax lg:sticky lg:top-24 lg:col-span-5">
             <div className="overflow-hidden rounded-2xl border border-[#EDEAE2]/15 bg-[#121215] shadow-[0_28px_72px_rgba(0,0,0,0.65)]">
               <div className="relative aspect-[4/3] w-full overflow-hidden">
                 {SELECTION_STAGES.map((stage, idx) => {

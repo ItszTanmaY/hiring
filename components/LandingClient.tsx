@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -177,8 +178,16 @@ export function LandingClient() {
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }
             }}
-            className="inline-flex shrink-0 items-center whitespace-nowrap text-lg font-bold tracking-[-0.03em] text-[#EDEAE2] transition-all duration-300 hover:scale-[1.04] hover:text-[#D6B88D] sm:text-xl"
+            className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap text-lg font-bold tracking-[-0.03em] text-[#EDEAE2] transition-all duration-300 hover:scale-[1.04] hover:text-[#D6B88D] sm:gap-3 sm:text-xl"
           >
+            <Image
+              src="/images/genxcode-logo.webp"
+              alt="GenXCode logo"
+              width={36}
+              height={36}
+              priority
+              className="h-8 w-8 rounded-lg object-contain sm:h-9 sm:w-9"
+            />
             <span>GenXCode</span>
           </a>
 
